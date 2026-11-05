@@ -107,6 +107,14 @@ Rendering and realism details:
 * Output uses AgX colour management with OpenImageDenoise.
 
 ### Reproduce
+**Easiest:** use the single file **`w17_replica.py`**, which contains everything (body
+generator, scene and renderer). Copy only that file anywhere and run it:
+```bash
+conda create -n f1 python=3.13 -y && conda activate f1
+pip install bpy numpy scikit-image
+python w17_replica.py                      # quick 1280x720 hero render -> ./renders
+```
+The two-file version below is equivalent.
 ```bash
 python -m venv venv && ./venv/bin/pip install bpy numpy scikit-image   # bpy = Blender 5.x as a module (Python 3.13)
 ./venv/bin/python build_w17.py --views hero side rear front top detail track \
