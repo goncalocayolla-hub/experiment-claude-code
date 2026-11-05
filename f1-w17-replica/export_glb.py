@@ -109,8 +109,8 @@ def main():
     me.materials.clear()
     V = np.array([v.co[:] for v in me.vertices])
     me.normals_split_custom_set_from_vertices([tuple(g) for g in sdf_body.normals_at(V)])
-    s_sil, d_teal, d_gap = sdf_body.livery_fields(V)
-    col = black_c[None, :] * (1 - s_sil[:, None]) + silver_c[None, :] * s_sil[:, None]
+    d_sil, d_teal, d_gap = sdf_body.livery_fields(V)
+    col = np.where((d_sil > 0)[:, None], silver_c, black_c)
     col = np.where((d_teal > 0)[:, None], teal_c, col)
     col = np.where((d_gap > 0)[:, None], np.array([0.002, 0.002, 0.002]), col)
     me.materials.append(pbr("W17_paint", (1, 1, 1, 1), metal=0.35, rough=0.22, vcol="Col", coat=1.0))
@@ -140,8 +140,8 @@ def main():
     set_vcol(helmet.data, np.column_stack([hc, np.ones(len(hc))]))
     helmet.data.materials[0] = pbr("helmet", (1, 1, 1, 1), rough=0.15, vcol="Col", coat=1.0)
 
-    # ---------------------------------------------------------- tyre compound bands as geometry (yellow = medium)
-    band = pbr("pirelli_medium_band", B.srgb("#F2C200"), rough=0.5)
+    # ---------------------------------------------------------- tyre compound bands as geometry (red = soft)
+    band = pbr("pirelli_soft_band", B.srgb("#E10600"), rough=0.5)
     for nm, cx, cy, R, W, s in (("FW1", 0.0, B.F_Y, B.F_R, B.F_W, 1), ("FW-1", 0.0, -B.F_Y, B.F_R, B.F_W, -1),
                                 ("RW1", -B.WB, B.R_Y, B.R_R, B.R_W, 1), ("RW-1", -B.WB, -B.R_Y, B.R_R, B.R_W, -1)):
         wy = s * (W / 2 * 1.035 + 0.0008)

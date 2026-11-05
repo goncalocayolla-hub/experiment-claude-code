@@ -111,17 +111,29 @@ const LIVERY_MAIN = `
   float TCZ[10] = float[10](0.340,0.360,0.370,0.370,0.370,0.330,0.260,0.190,0.138,0.118);
   float THW[10] = float[10](0.200,0.240,0.250,0.228,0.185,0.140,0.114,0.094,0.072,0.040);
   float THH[10] = float[10](0.260,0.282,0.292,0.290,0.225,0.140,0.100,0.066,0.040,0.024);
-  float SX[7] = float[7](-3.10,-2.80,-2.30,-1.80,-1.30,-0.95,-0.55);
-  float SZ[7] = float[7](0.235,0.300,0.410,0.490,0.540,0.545,0.500);
-  float SW[7] = float[7](0.000,0.012,0.024,0.026,0.020,0.012,0.003);
+  float SX[7] = float[7](-3.05,-2.75,-2.30,-1.80,-1.30,-0.97,-0.96);
+  float SZ[7] = float[7](0.250,0.300,0.398,0.478,0.546,0.560,0.560);
+  float SW[7] = float[7](0.000,0.012,0.014,0.013,0.010,0.007,0.007);
+  float PX[7] = float[7](-2.80,-2.30,-1.80,-1.30,-0.97,-0.96,-0.95);
+  float PZ[7] = float[7](0.330,0.420,0.500,0.560,0.572,0.572,0.572);
   vec3 p = vec3(vLiv.x, abs(vLiv.y), vLiv.z);
   float x = p.x, y = p.y, z = p.z;
   float cz = i10(x, TX, TCZ), hw = i10(x, TX, THW), hh = i10(x, TX, THH);
+  float dNose = x > -0.92 ? z - (cz + 0.20 * hh) : -1.0;
+  float tp = i7(x, PX, PZ);
+  bool inpod = y > 0.24 && x < -0.96 && x > -2.80;
+  float dPod = inpod ? z - tp : -1.0;
+  float dPanel = y > 0.45 ? min(min(x + 1.50, -0.99 - x), min(z - 0.470, 0.536 - z)) : -1.0;
+  float dS = max(max(dNose, dPod), dPanel);
+  if (inpod && x < -1.22 && x > -2.62 && dPod > 0.0) {
+    float ph = mod(x - 0.9 * y, 0.16) - 0.08;
+    float dStr = 0.0225 - abs(ph);
+    if (dStr > -0.01) dS = min(dS, -dStr);
+  }
   float zc = i7(x, SX, SZ), w = i7(x, SX, SW);
-  float d1 = (x > -3.10 && x < -0.55 && y > 0.16) ? w - abs(z - zc) : -1.0;
-  float d2 = (x > -0.40 && x < 0.95 && z > cz + 0.35 * hh) ? 0.0045 - abs(y - 0.62 * hw) : -1.0;
+  float d1 = (x > -3.05 && x < -0.97 && y > 0.20) ? w - abs(z - zc) : -1.0;
+  float d2 = (x > -0.92 && x < 0.95 && z > cz + 0.35 * hh) ? 0.0045 - abs(y - 0.62 * hw) : -1.0;
   float dT = max(d1, d2);
-  float sS = smoothstep(0.55, 0.92, x) * (1.0 - smoothstep(cz - 0.6 * hh, cz + 0.4 * hh, z));
   float g1 = z > 0.18 ? abs(x - 0.02) : 9.0;
   float g2 = (z > 0.30 && x < -1.80) ? abs(x - (-2.06 + 0.45 * (z - 0.60))) : 9.0;
   float g3 = (x < -1.30 && x > -2.6 && y > 0.30) ? abs(z - (0.30 - 0.10 * (x + 1.3))) : 9.0;
@@ -129,10 +141,10 @@ const LIVERY_MAIN = `
   bool blk = inBox(p, vec3(-1.13, 0.44, 0.548), vec3(0.17, 0.14, 0.06), 0.012)
           || inBox(p, vec3(-1.27, 0.0, 0.86), vec3(0.355, 0.2, 0.33), 0.0)
           || inBox(p, vec3(-1.62, 0.0, 0.84), vec3(0.12, 0.074, 0.092), 0.012);
-  if (blk) { sS = 0.0; dT = -0.05; dG = -0.05; }
-  float mt = aa(dT), mg = aa(dG);
-  vec3 col = mix(uBlack, uSilver, sS);
-  float met = mix(0.0, 1.0, sS), rough = mix(0.30, 0.18, sS);
+  if (blk) { dS = -0.05; dT = -0.05; dG = -0.05; }
+  float ms = aa(dS), mt = aa(dT), mg = aa(dG);
+  vec3 col = mix(uBlack, uSilver, ms);
+  float met = mix(0.0, 1.0, ms), rough = mix(0.30, 0.20, ms);
   col = mix(col, uTeal, mt); met = mix(met, 0.25, mt); rough = mix(rough, 0.26, mt);
   col = mix(col, vec3(0.002), mg); met = mix(met, 0.0, mg); rough = mix(rough, 0.8, mg);
   gGap = mg;

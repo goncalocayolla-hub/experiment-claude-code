@@ -215,13 +215,17 @@ def inside_box(P, c, hsz, pad=0.012):
 
 
 # ---------------------------------------------------------------- livery
-# Gloss black car.  Petronas-teal swoosh running from the cockpit along the
-# sidepod shoulder down to the floor ahead of the rear wheel (thickest in
-# the middle), twin teal pin-lines along the top of the nose, a chrome-silver
-# fade at the nose tip and dark panel shut-lines.
-SW_X = [-3.10, -2.80, -2.30, -1.80, -1.30, -0.95, -0.55]
-SW_Z = [0.235, 0.300, 0.410, 0.490, 0.540, 0.545, 0.500]
-SW_W = [0.000, 0.012, 0.024, 0.026, 0.020, 0.012, 0.003]
+# W17 race livery: chrome-silver nose and chassis top, silver sidepod tops
+# carrying five diagonal black stripes, a grey "AMG" panel on the sidepod
+# flank under a Petronas-teal shoulder line that sweeps down to the floor,
+# gloss-black engine cover (with a silver Mercedes-star pattern added as
+# geometry), twin teal pin-lines on the nose, dark panel shut-lines.
+POD_FX = [-2.80, -2.30, -1.80, -1.30, -0.97]
+POD_FZ = [0.330, 0.420, 0.500, 0.560, 0.572]
+SW_X = [-3.05, -2.75, -2.30, -1.80, -1.30, -0.97]
+SW_Z = [0.250, 0.300, 0.398, 0.478, 0.546, 0.560]
+SW_W = [0.000, 0.012, 0.014, 0.013, 0.010, 0.007]
+STRIPE = dict(x0=-2.62, x1=-1.22, k=0.9, period=0.16, half=0.0225)
 
 
 def _tub_params(x):
@@ -229,45 +233,45 @@ def _tub_params(x):
     return [np.interp(x, t[:, 0], t[:, i]) for i in (1, 2, 3)]
 
 
-def _smooth(a, b, v):
-    t = np.clip((v - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
 def livery_fields(V):
-    """Per-vertex paint fields.
-    s_silver in [0,1] : chrome-silver fade amount (else gloss black)
-    d_teal  > 0       : Petronas teal (signed distance, metres)
-    d_gap   > 0       : panel shut-line"""
+    """Per-vertex signed paint fields (metres).
+    d_silver > 0 : chrome silver (else gloss black)
+    d_teal   > 0 : Petronas teal
+    d_gap    > 0 : panel shut-line"""
     x, y, z = V[:, 0], np.abs(V[:, 1]), V[:, 2]
     cz, hw, hh = _tub_params(x)
 
-    # sidepod swoosh
+    d_nose = np.where(x > -0.92, z - (cz + 0.20 * hh), -1.0)
+    tp = np.interp(x, POD_FX, POD_FZ)
+    inpod = (y > 0.24) & (x < -0.96) & (x > -2.80)
+    d_pod = np.where(inpod, z - tp, -1.0)
+    d_panel = np.where(y > 0.45, np.minimum(np.minimum(x + 1.50, -0.99 - x), np.minimum(z - 0.470, 0.536 - z)), -1.0)
+    d_silver = np.maximum(np.maximum(d_nose, d_pod), d_panel)
+
+    reg = inpod & (x < STRIPE["x1"]) & (x > STRIPE["x0"]) & (d_pod > 0)
+    ph = np.mod(x - STRIPE["k"] * y, STRIPE["period"]) - STRIPE["period"] / 2
+    d_str = STRIPE["half"] - np.abs(ph)
+    d_silver = np.where(reg & (d_str > -0.01), np.minimum(d_silver, -d_str), d_silver)
+
     zc = np.interp(x, SW_X, SW_Z)
     w = np.interp(x, SW_X, SW_W)
-    d1 = np.where((x > SW_X[0]) & (x < SW_X[-1]) & (y > 0.16), w - np.abs(z - zc), -1.0)
-    # nose pin-lines
-    d2 = np.where((x > -0.40) & (x < 0.95) & (z > cz + 0.35 * hh), 0.0045 - np.abs(y - 0.62 * hw), -1.0)
+    d1 = np.where((x > SW_X[0]) & (x < SW_X[-1]) & (y > 0.20), w - np.abs(z - zc), -1.0)
+    d2 = np.where((x > -0.92) & (x < 0.95) & (z > cz + 0.35 * hh), 0.0045 - np.abs(y - 0.62 * hw), -1.0)
     d_teal = np.maximum(d1, d2)
 
-    # chrome fade on the lower nose tip
-    s_silver = _smooth(0.55, 0.92, x) * _smooth(cz + 0.4 * hh, cz - 0.6 * hh, z)
-
-    # panel shut-lines
     g1 = np.abs(x - 0.02) * np.where(z > 0.18, 1, 99)
     g2 = np.abs(x - (-2.06 + 0.45 * (z - 0.60))) * np.where((z > 0.30) & (x < -1.80), 1, 99)
     g3 = np.abs(z - (0.30 - 0.10 * (x + 1.3))) * np.where((x < -1.30) & (x > -2.6) & (y > 0.30), 1, 99)
     d_gap = 0.0011 - np.minimum(np.minimum(g1, g2), g3)
 
-    # interiors are always black
     P = np.column_stack([x, y, z])
     black = (inside_box(P, INLET["c"], INLET["h"]) |
              inside_box(P, COCKPIT["c"], (COCKPIT["h"][0], COCKPIT["h"][1], 0.33), 0.0) |
              inside_box(P, AIRBOX["c"], AIRBOX["h"]))
-    s_silver = np.where(black, 0.0, s_silver)
+    d_silver = np.where(black, -0.05, d_silver)
     d_teal = np.where(black, -0.05, d_teal)
     d_gap = np.where(black, -0.05, d_gap)
-    return s_silver.astype(np.float32), d_teal.astype(np.float32), d_gap.astype(np.float32)
+    return d_silver.astype(np.float32), d_teal.astype(np.float32), d_gap.astype(np.float32)
 
 
 if __name__ == "__main__":

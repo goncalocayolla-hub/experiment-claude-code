@@ -28,6 +28,7 @@ import sdf_body  # noqa: E402
 
 FONT_BOLD = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 FONT_ITAL = "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBoldItalic.otf"
+FONT_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
 # Wheel geometry (2026)
 WB = 3.40
@@ -363,12 +364,10 @@ def body_material():
     out = N["Material Output"]
     N.remove(N["Principled BSDF"])
     silver, black, teal = paint_layers(N, L)
-    ms = N.new("ShaderNodeAttribute")
-    ms.attribute_type = "GEOMETRY"
-    ms.attribute_name = "s_silver"
+    ms = attr_mask(N, L, "d_silver")
     mt = attr_mask(N, L, "d_teal")
     mix1 = N.new("ShaderNodeMixShader")
-    L.new(ms.outputs["Fac"], mix1.inputs[0])
+    L.new(ms.outputs[0], mix1.inputs[0])
     L.new(black.outputs[0], mix1.inputs[1])
     L.new(silver.outputs[0], mix1.inputs[2])
     mix2 = N.new("ShaderNodeMixShader")
@@ -547,12 +546,16 @@ class Mats:
         self.decal_black = simple_mat("decal_black", srgb("#060606"), rough=0.35, coat=0.8)
         self.rim = simple_mat("rim_mg", srgb("#1C1D1F"), metal=0.85, rough=0.32)
         self.rim_lip = simple_mat("rim_lip", srgb("#9DA1A6"), metal=1.0, rough=0.2)
-        self.cover = simple_mat("wheel_cover", srgb("#8C9095"), metal=1.0, rough=0.34, coat=0.6)
+        self.cover = simple_mat("wheel_cover", srgb("#16171A"), metal=0.6, rough=0.35, coat=0.8)
+        self.spoke = simple_mat("wheel_spoke", srgb("#2E3034"), metal=0.8, rough=0.3, coat=0.6)
         self.hub_dark = simple_mat("hub_dark", srgb("#24262A"), metal=0.8, rough=0.35)
-        self.nut = simple_mat("wheel_nut", srgb("#36C24A"), metal=0.6, rough=0.3)
-        self.tyre = tyre_material(srgb("#F2C200"))  # medium compound band (yellow)
-        self.pirelli = simple_mat("pirelli_text", srgb("#F2C200"), rough=0.5)
-        self.pirelli_w = simple_mat("pirelli_white", srgb("#F2C200"), rough=0.5)
+        self.nut = simple_mat("wheel_nut", srgb("#D0102A"), metal=0.5, rough=0.3)
+        self.nut_cap = simple_mat("wheel_nut_cap", srgb("#36C24A"), metal=0.5, rough=0.3)
+        self.tyre = tyre_material(srgb("#E10600"))  # soft compound band (red)
+        self.pirelli = simple_mat("pirelli_text", srgb("#E10600"), rough=0.5)
+        self.pirelli_w = simple_mat("pirelli_white", srgb("#E10600"), rough=0.5)
+        self.ms = [simple_mat(f"ms_{i}", srgb(c), rough=0.4, coat=0.6)
+                   for i, c in enumerate(("#F25022", "#7FBA00", "#00A4EF", "#FFB900"))]
         self.helmet = helmet_material()
         self.halo = halo_material()
         self.mirror = simple_mat("mirror", (0.9, 0.9, 0.92, 1), metal=1.0, rough=0.0)
@@ -595,7 +598,7 @@ def build_body(M):
     G = sdf_body.normals_at(V)
     me.normals_split_custom_set_from_vertices([tuple(g) for g in G])
     ds, dt, dg = sdf_body.livery_fields(V)
-    for nm, arr in (("s_silver", ds), ("d_teal", dt), ("d_gap", dg)):
+    for nm, arr in (("d_silver", ds), ("d_teal", dt), ("d_gap", dg)):
         at = me.attributes.new(nm, "FLOAT", "POINT")
         at.data.foreach_set("value", arr)
     me.materials.append(M.body)
@@ -803,22 +806,16 @@ def build_front_wing(M):
             extrude_poly(f"fw_tab_{yv}_{s}", [(tx + 0.035, tz - 0.008), (tx - 0.006, tz - 0.008),
                                                (tx - 0.006, tz + 0.016), (tx + 0.015, tz + 0.016)],
                          "y", s * yv, 0.003, M.black, bevel=0.0008)
-        wing_decal(f"fw_tv_{s}", "TeamViewer", 0.040, M.white, els[0], 0.50, s, wobj[0], u=0.55)
-        wing_decal(f"fw_syn_{s}", "SYNTIUM", 0.034, M.white, els[1], 0.42, s, wobj[1], u=0.5)
-        wing_decal(f"fw_pet_{s}", "PETRONAS", 0.036, M.white, els[2], 0.42, s, wobj[2], u=0.5)
+        wing_decal(f"fw_tv_{s}", "TeamViewer", 0.036, M.white, els[0], 0.70, s, wobj[0], u=0.55)
+        wing_decal(f"fw_pet_{s}", "PETRONAS\nSyntium", 0.034, M.white, els[1], 0.45, s, wobj[1], u=0.5)
         wing_patch(f"fw_tealpad_{s}", els[3], s * 0.80, s * 0.84, 0.15, 0.85, M.teal, wobj[3])
     # tall gunmetal-chrome endplates + footplates, INEOS
     ep = [(1.08, 0.030), (1.08, 0.200), (1.00, 0.290), (0.80, 0.345), (0.60, 0.375),
           (0.50, 0.360), (0.50, 0.030)]
     for s in (1, -1):
-        extrude_poly(f"fw_endplate_{s}", ep, "y", s * (span + 0.004), 0.008, M.chrome)
+        extrude_poly(f"fw_endplate_{s}", ep, "y", s * (span + 0.004), 0.008, M.black)
         extrude_poly(f"fw_footplate_{s}", [(1.08, 0.035), (0.50, 0.035), (0.50, 0.045), (1.08, 0.045)],
                      "y", s * (span - 0.04), 0.08, M.black)
-        t = text_mesh(f"fw_ineos_{s}", "INEOS", 0.060, M.white, spacing=1.25)
-        if s > 0:
-            place(t, (0.82, span + 0.0095, 0.20), (-1, 0, 0), (0, 0, 1))
-        else:
-            place(t, (0.82, -span - 0.0095, 0.20), (1, 0, 0), (0, 0, 1))
 
 
 def build_rear_wing(M):
@@ -850,10 +847,12 @@ def build_rear_wing(M):
         out = span + 0.0115
         xa = (-1, 0, 0) if s > 0 else (1, 0, 0)
         t = text_mesh(f"rw_snap_{s}", "Snapdragon", 0.050, M.white)
-        place(t, (-3.83, s * out, 0.82), xa, (0, 0, 1))
+        place(t, (-3.86, s * out, 0.86), xa, (0, 0, 1))
+        t = text_mesh(f"rw_cs_{s}", "CROWDSTRIKE", 0.040, M.white, font=FONT_ITAL)
+        place(t, (-3.86, s * out, 0.79), xa, (0, 0, 1))
         t = text_mesh(f"rw_primax_{s}", "PETRONAS\nPRIMAX", 0.030, M.white)
         place(t, (-3.86, s * out, 0.56), xa, (0, 0, 1))
-        emblem(f"rw_emblem_{s}", (-4.07, s * (out + 0.0005), 0.82), xa, (0, 0, 1), 0.085, M)
+        emblem(f"rw_emblem_{s}", (-4.10, s * (out + 0.0005), 0.70), xa, (0, 0, 1), 0.085, M)
         box(f"rw_led_{s}", (-4.176, s * (span + 0.006), 0.66), (0.010, 0.012, 0.20), M.red_light, 0.002,
             rot=(0, math.radians(-4), 0))
         extrude_poly(f"rw_pylon_{s}", [(-3.70, 0.36), (-3.88, 0.36), (-3.84, 0.60), (-3.76, 0.78),
@@ -975,17 +974,28 @@ def build_wheel(M, name, cx, cy, R, W, side):
            (RIM_R + 0.004, side * (W * 0.45)), (0.0, side * (W * 0.41))]
     cv = lathe(f"{name}_cover", cov if side > 0 else cov[::-1], M.cover, seg=96)
     cv.location = (cx, cy, R)
-    ring = [(0.075, side * (W * 0.438)), (0.115, side * (W * 0.442)), (0.115, side * (W * 0.432)),
-            (0.075, side * (W * 0.430))]
-    rg = lathe(f"{name}_hubring", ring if side > 0 else ring[::-1], M.hub_dark, seg=64)
+    # six raised spokes on the aero cover
+    for k in range(6):
+        a = k * math.pi / 3 + math.radians(15)
+        sp = box(f"{name}_spoke_{k}", (cx + 0.135 * math.cos(a), cy + side * W * 0.452, R + 0.135 * math.sin(a)),
+                 (0.165, 0.010, 0.030), M.spoke, 0.004, rot=(0, -a, 0))
+    ring = [(0.045, side * (W * 0.446)), (0.065, side * (W * 0.450)), (0.065, side * (W * 0.440)),
+            (0.045, side * (W * 0.438))]
+    rg = lathe(f"{name}_hubring", ring if side > 0 else ring[::-1], M.spoke, seg=64)
     rg.location = (cx, cy, R)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.030, depth=0.030,
-                                        location=(cx, cy + side * W * 0.45, R),
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.034, depth=0.030,
+                                        location=(cx, cy + side * W * 0.455, R),
                                         rotation=(math.radians(90), 0, 0))
     nut = bpy.context.active_object
     nut.name = f"{name}_nut"
     nut.data.materials.append(M.nut)
     add_mod_bevel(nut, 0.004, 2)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.012, depth=0.034,
+                                        location=(cx, cy + side * W * 0.457, R),
+                                        rotation=(math.radians(90), 0, 0))
+    cap = bpy.context.active_object
+    cap.name = f"{name}_nutcap"
+    cap.data.materials.append(M.nut_cap)
     wy = W / 2 * (1 + 0.035) + 0.0015
     for i, (txt, mat, ang) in enumerate((("PIRELLI", M.pirelli_w, 90), ("P ZERO", M.pirelli, 270),
                                           ("PIRELLI", M.pirelli_w, 210), ("P ZERO", M.pirelli, 30))):
@@ -1048,27 +1058,90 @@ def build_details(M, body):
     strut("exhaust", (-3.64, 0, 0.432), (-3.93, 0, 0.432), 0.088, 0.088, M.exhaust, n=28)
     strut("exhaust_inner", (-3.90, 0, 0.432), (-3.932, 0, 0.432), 0.066, 0.066, M.decal_black, n=24)
 
-    # ---- sponsor decals on the bodywork (positions from the reference renders)
-    for s in (1, -1):
-        decal_body(body, "pod_petronas", "PETRONAS", 0.135, M.white, -2.00, 0.350, s, tilt=-0.06, spacing=1.03)
-        decal_body(body, "ec_teamviewer", "TeamViewer", 0.068, M.white, -1.95, 0.740, s)
-        decal_body(body, "ec_solera", "SOLERA", 0.052, M.white, -2.40, 0.800, s, spacing=1.15)
-        decal_body(body, "ec_amd", "AMD", 0.036, M.white, -1.70, 0.745, s)
-        decal_body(body, "nose_einhell", "Einhell", 0.034, M.white, 0.32, 0.262, s)
-    # nose top stack, readable from the front
-    decal_top(body, "nose_12", "12", 0.075, M.white, -0.30, font=FONT_ITAL)
+    # ---- sponsor decals on the bodywork (positions from the reference images)
+    for s_ in (1, -1):
+        decal_body(body, "pod_petronas", "PETRONAS", 0.125, M.white, -2.02, 0.350, s_, tilt=-0.05, spacing=1.03)
+        decal_body(body, "ec_teamviewer", "TeamViewer", 0.060, M.white, -2.00, 0.650, s_)
+        decal_body(body, "ec_solera", "SOLERA", 0.046, M.white, -2.08, 0.730, s_, spacing=1.15)
+        t = decal_body(body, "ec_microsoft", "Microsoft", 0.056, M.white, -1.98, 0.815, s_)
+        if t is not None:
+            ms_logo_near(body, f"ec_mslogo_{s_}", -1.80 if s_ > 0 else -1.80, 0.815, s_, 0.042, M)
+        decal_body(body, "ec_amd", "AMD", 0.032, M.white, -1.72, 0.700, s_)
+        decal_body(body, "ec_12", "12", 0.085, M.white, -3.05, 0.640, s_, font=FONT_ITAL)
+        decal_body(body, "pod_amg", "AMG", 0.040, M.decal_black, -1.24, 0.503, s_, font=FONT_ITAL, spacing=1.2)
+        decal_body(body, "nose_iwc", "IWC", 0.050, M.white, 0.36, 0.268, s_, font=FONT_SERIF)
+        decal_body(body, "nose_ms", "Microsoft", 0.026, M.white, 0.30, 0.215, s_)
+        ms_logo_near(body, f"nose_mslogo_{s_}", 0.40 if s_ > 0 else 0.40, 0.215, s_, 0.022, M)
+    # nose / chassis top, readable from the front
+    decal_top(body, "chassis_syntium", "PETRONAS\nSyntium", 0.034, M.decal_black, -0.16)
+    decal_top(body, "nose_12", "12", 0.070, M.decal_black, -0.36, font=FONT_ITAL)
     p, n = sdf_body.surface_hit((0.10, 0, 1.3), (0, 0, -1))
     X, Y, N = frame_from(n, (0, 1, 0))
     emblem("nose_emblem", Vector(p) + N * 0.0015, X, Y, 0.095, M, target=body)
     for (txt, x, sz, sp) in (("CROWDSTRIKE", 0.235, 0.016, 1.0), ("INEOS", 0.305, 0.030, 1.3),
                              ("PIRELLI", 0.385, 0.024, 1.1), ("AKKODIS", 0.455, 0.021, 1.1),
                              ("SAP", 0.535, 0.030, 1.0)):
-        decal_top(body, f"nose_{txt.lower()}", txt, sz, M.white, x, spacing=sp)
+        decal_top(body, f"nose_{txt.lower()}", txt, sz, M.decal_black, x, spacing=sp)
     p, n = sdf_body.surface_hit((0.74, 0, 1.3), (0, 0, -1))
     X, Y, N = frame_from(n, (0, 1, 0))
-    star = star_mesh("nose_star", 0.042, M.silver)
+    star = star_mesh("nose_star", 0.042, M.decal_black)
     place(star, Vector(p) + N * 0.0015, X, Y)
     shrink_to(star, body, 0.0015)
+    star_field(body, M)
+
+
+def ms_logo_near(body, name, x, z, side, size, M):
+    """Four-square Microsoft logo on the bodywork side at (x, z)."""
+    p, n = sdf_body.surface_hit((x, side * 1.2, z), (0, -side, 0))
+    if p is None:
+        return
+    X, Y, N = frame_from(n, (-1, 0, 0) if side > 0 else (1, 0, 0))
+    q = size * 0.47
+    for i, (dx, dy) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1))):
+        V = []
+        for (ux, uy) in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            c = Vector(p) + N * 0.0018 + X * (dx * size * 0.26 + ux * q * 0.5) + Y * (dy * size * 0.26 + uy * q * 0.5)
+            V.append(tuple(c))
+        mesh_obj(f"{name}_{i}", V, [[0, 1, 2, 3]], M.ms[i], smooth=False)
+
+
+def star_field(body, M, r=0.017):
+    """Silver three-pointed-star pattern over the black engine cover,
+    ray-cast onto the surface and merged into one mesh."""
+    pts = []
+    def ok(p):
+        if p is None or abs(p[1]) > 0.235 or p[2] < 0.44 or p[0] > -1.93 or p[0] < -3.35:
+            return False
+        if -2.32 < p[0] < -1.75 and 0.60 < p[2] < 0.86:      # keep the sponsor block clear
+            return False
+        if -3.25 < p[0] < -2.85 and 0.59 < p[2] < 0.70 and abs(p[1]) > 0.04:   # car number
+            return False
+        return all(np.linalg.norm(p - q) > 0.05 for q, _ in pts)
+    for i, x in enumerate(np.arange(-1.96, -3.34, -0.062)):
+        off = 0.031 if i % 2 else 0.0
+        for y in np.arange(-0.20 + off, 0.205, 0.062):
+            p, n = sdf_body.surface_hit((x, y, 1.3), (0, 0, -1))
+            if ok(p):
+                pts.append((p, n))
+        for zz in (0.50, 0.565, 0.63, 0.695):
+            for sd in (1, -1):
+                p, n = sdf_body.surface_hit((x + off, sd * 1.2, zz), (0, -sd, 0))
+                if ok(p):
+                    pts.append((p, n))
+    V, F = [], []
+    for p, n in pts:
+        X, Y, N = frame_from(n, (1, 0, 0))
+        base = len(V)
+        c = Vector(p) + N * 0.0011
+        V.append(tuple(c))
+        for k in range(6):
+            a = math.pi / 2 + k * math.pi / 3
+            rr = r if k % 2 == 0 else r * 0.2
+            V.append(tuple(c + X * (rr * math.cos(a)) + Y * (rr * math.sin(a))))
+        for k in range(6):
+            F.append([base, base + 1 + k, base + 1 + (k + 1) % 6])
+    mesh_obj("engine_cover_stars", V, F, M.silver, smooth=False)
+    print(f"star field: {len(pts)} stars")
 
 
 def build_driver(M):
