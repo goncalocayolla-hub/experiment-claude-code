@@ -13,9 +13,11 @@ paint line and decal comes from the code in this folder.
 
 ![top](renders/w17_top.png)
 
-`w17_antonelli.glb` is a lighter, decimated glTF of the model with the livery baked into
-vertex colours. You can open it in any glTF viewer, such as Windows 3D Viewer,
-https://gltf-viewer.donmccurdy.com or Blender.
+`w17_antonelli.glb` is the model as a standard glTF 2.0 binary. It has no required
+extensions and no Draco compression, so it opens anywhere: Windows 3D Viewer, macOS
+Preview/Quick Look, Blender, or https://gltf-viewer.donmccurdy.com. The livery and helmet
+are baked into vertex colours, and the procedural shaders are converted to standard PBR
+materials. To regenerate it, run `python export_glb.py`.
 
 ---
 
