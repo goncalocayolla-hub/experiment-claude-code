@@ -30,3 +30,7 @@ python3 -m http.server 8000
    for a guaranteed daily reminder.
 
 > iOS only allows web notifications for apps added to the Home Screen (iOS 16.4+).
+
+## Mercedes W17 replica (F1 2026)
+
+A procedural, path-traced 3D replica of Kimi Antonelli's 2026 title-winning Mercedes W17, built in Python with Blender/Cycles. The research notes, renders, glTF model and build scripts are in [`f1-w17-replica/`](f1-w17-replica/).
