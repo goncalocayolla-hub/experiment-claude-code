@@ -107,6 +107,11 @@ Rendering and realism details:
 * Output uses AgX colour management with OpenImageDenoise.
 
 ### Reproduce
+**On a Mac (one command):** put `run_on_mac.sh` and `w17_replica.py` in the same folder
+(for example Downloads) and run `bash ~/Downloads/run_on_mac.sh`. The first run creates a
+Python 3.13 environment in `~/.w17_env` and installs Blender (bpy). After that it renders,
+using the Apple-silicon GPU (Metal) when one is available, and opens the `renders` folder.
+
 **Easiest:** use the single file **`w17_replica.py`**, which contains everything (body
 generator, scene and renderer). Copy only that file anywhere and run it:
 ```bash

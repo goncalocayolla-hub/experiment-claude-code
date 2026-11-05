@@ -1481,10 +1481,33 @@ VIEWS = {
 }
 
 
+def enable_gpu():
+    """Use the GPU when Cycles finds one (Apple Metal on M-series Macs, NVIDIA OptiX/CUDA,
+    AMD HIP, Intel oneAPI); otherwise stay on the CPU."""
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except Exception:
+        return None
+    for kind in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+        except Exception:
+            continue
+        gpus = [d for d in prefs.devices if d.type == kind]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == kind
+            return kind
+    return None
+
+
 def setup_render(scene, res, samples):
     scene.render.engine = "CYCLES"
     c = scene.cycles
-    c.device = "CPU"
+    gpu = enable_gpu()
+    c.device = "GPU" if gpu else "CPU"
+    print(f"Cycles device: {gpu + ' GPU' if gpu else 'CPU'}", flush=True)
     c.samples = samples
     c.use_adaptive_sampling = True
     c.adaptive_threshold = 0.015
