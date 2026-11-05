@@ -61,13 +61,18 @@ def loft(x1, Y, Z, table, kcap, mode="cz"):
 
 
 # ---------------------------------------------------------------- geometry
+# Proportions refined against W17 reference renders and wireframes:
+# long slender nose dropping onto the front-wing mainplane, long bulbous
+# sidepods with a high shoulder and deep undercut, a tall engine cover that
+# stays high all the way back to the rear wing, large airbox with divider.
+
 # Monocoque + nose.  x, cz, hw, hh, r
 TUB = [
-    (0.84, 0.212, 0.030, 0.022, 0.020),
-    (0.76, 0.214, 0.064, 0.042, 0.036),
-    (0.50, 0.248, 0.082, 0.060, 0.048),
-    (0.20, 0.300, 0.108, 0.100, 0.058),
-    (-0.10, 0.360, 0.140, 0.140, 0.070),
+    (0.99, 0.118, 0.040, 0.024, 0.020),
+    (0.88, 0.138, 0.072, 0.040, 0.036),
+    (0.62, 0.190, 0.094, 0.066, 0.050),
+    (0.30, 0.260, 0.114, 0.100, 0.058),
+    (0.00, 0.330, 0.140, 0.140, 0.070),
     (-0.45, 0.370, 0.185, 0.225, 0.085),
     (-0.85, 0.370, 0.228, 0.290, 0.090),
     (-1.30, 0.370, 0.250, 0.292, 0.090),
@@ -76,32 +81,34 @@ TUB = [
 ]
 # Engine cover spine + airbox (roll hoop top ~0.95 m, the regulation max height)
 EC_UP = [
-    (-1.53, 0.700, 0.085, 0.090, 0.060),
-    (-1.70, 0.790, 0.120, 0.160, 0.080),
-    (-1.95, 0.770, 0.125, 0.165, 0.080),
-    (-2.30, 0.665, 0.115, 0.160, 0.075),
-    (-2.70, 0.555, 0.095, 0.130, 0.065),
-    (-3.10, 0.455, 0.075, 0.100, 0.055),
-    (-3.45, 0.385, 0.055, 0.070, 0.045),
+    (-1.50, 0.700, 0.090, 0.095, 0.060),
+    (-1.70, 0.790, 0.122, 0.160, 0.080),
+    (-2.00, 0.780, 0.140, 0.165, 0.085),
+    (-2.40, 0.740, 0.135, 0.160, 0.085),
+    (-2.80, 0.680, 0.115, 0.150, 0.080),
+    (-3.15, 0.620, 0.088, 0.130, 0.070),
+    (-3.45, 0.550, 0.062, 0.110, 0.055),
+    (-3.70, 0.480, 0.045, 0.080, 0.040),
 ]
 # Lower engine cover / coke-bottle body
 EC_LOW = [
     (-1.80, 0.360, 0.235, 0.280, 0.09),
-    (-2.30, 0.330, 0.215, 0.245, 0.09),
-    (-2.80, 0.290, 0.155, 0.200, 0.08),
-    (-3.20, 0.270, 0.105, 0.160, 0.07),
-    (-3.50, 0.270, 0.075, 0.120, 0.06),
+    (-2.30, 0.350, 0.220, 0.270, 0.09),
+    (-2.80, 0.310, 0.170, 0.220, 0.08),
+    (-3.20, 0.290, 0.120, 0.180, 0.07),
+    (-3.55, 0.290, 0.080, 0.130, 0.06),
 ]
-# Sidepods: short, high inlet, deep undercut, steep downwash ramp.
-# x, cy, hw, ztop, zbot, r
+# Sidepods: high inlet at the cockpit, long bulbous body, deep undercut,
+# downwash ramp into the coke bottle.  x, cy, hw, ztop, zbot, r
 POD = [
-    (-0.98, 0.435, 0.168, 0.625, 0.455, 0.050),
-    (-1.20, 0.452, 0.190, 0.635, 0.350, 0.070),
-    (-1.55, 0.440, 0.200, 0.600, 0.215, 0.085),
-    (-1.95, 0.390, 0.182, 0.530, 0.120, 0.085),
-    (-2.35, 0.310, 0.140, 0.440, 0.090, 0.075),
-    (-2.75, 0.220, 0.090, 0.360, 0.090, 0.060),
-    (-3.05, 0.160, 0.060, 0.310, 0.100, 0.050),
+    (-0.98, 0.430, 0.165, 0.630, 0.470, 0.050),
+    (-1.20, 0.455, 0.195, 0.645, 0.360, 0.075),
+    (-1.60, 0.460, 0.215, 0.620, 0.240, 0.090),
+    (-2.00, 0.430, 0.205, 0.570, 0.140, 0.090),
+    (-2.40, 0.370, 0.170, 0.480, 0.100, 0.085),
+    (-2.80, 0.290, 0.120, 0.370, 0.090, 0.070),
+    (-3.10, 0.220, 0.080, 0.290, 0.100, 0.055),
+    (-3.25, 0.180, 0.050, 0.240, 0.110, 0.040),
 ]
 # Gearbox fairing + rear impact structure
 CRASH = [
@@ -111,29 +118,74 @@ CRASH = [
 ]
 
 COCKPIT = dict(c=(-1.27, 0.0, 0.86), h=(0.355, 0.200, 0.360), r=0.06)
-INLET = dict(c=(-1.13, 0.440, 0.537), h=(0.170, 0.142, 0.064), r=0.052)
-AIRBOX = dict(c=(-1.62, 0.0, 0.858), h=(0.120, 0.070, 0.070), r=0.066)
+INLET = dict(c=(-1.13, 0.440, 0.548), h=(0.170, 0.140, 0.060), r=0.050)
+AIRBOX = dict(c=(-1.62, 0.0, 0.840), h=(0.120, 0.074, 0.092), r=0.072)
+# engine-cover cooling louvres (vertical gills behind the TeamViewer logo)
+LOUVRE_X = [-2.40, -2.445, -2.49, -2.535, -2.58]
+LOUVRE = dict(cy=0.205, cz=0.600, h=(0.0075, 0.070, 0.060), r=0.006)
 
 
 def body_sdf(x1, Y, Z):
-    X = x1[:, None, None]
+    X = x1[:, None, None] if x1.ndim == 1 else x1
     tub = loft(x1, Y, Z, TUB, 0.02)
     ecu = loft(x1, Y, Z, EC_UP, 0.06)
     ecl = loft(x1, Y, Z, EC_LOW, 0.04)
     pod = loft(x1, Y, Z, POD, 0.035, mode="pod")
     crash = loft(x1, Y, Z, CRASH, 0.015)
-    # front-wing pylons (thin plates under the nose)
-    pyl = rbox3(X, Y, Z, (0.80, 0.055, 0.150), (0.075, 0.006, 0.055), 0.004)
 
     d = smin(tub, ecu, 0.05)
     d = smin(d, ecl, 0.08)
     d = smin(d, pod, 0.07)
     d = smin(d, crash, 0.04)
-    d = smin(d, pyl, 0.012)
     d = smax(d, -rbox3(X, Y, Z, **COCKPIT), 0.025)
     d = smax(d, -rbox3(X, Y, Z, **INLET), 0.012)
     d = smax(d, -rbox3(X, Y, Z, **AIRBOX), 0.015)
+    for lx in LOUVRE_X:
+        d = smax(d, -rbox3(X, Y, Z, (lx, LOUVRE["cy"], LOUVRE["cz"]), LOUVRE["h"], LOUVRE["r"]), 0.004)
     return d
+
+
+def sdf_points(P):
+    """Signed distance at arbitrary points P (N,3); body is mirror-symmetric."""
+    P = np.asarray(P, dtype=np.float64)
+    x = P[:, 0]
+    Y = np.abs(P[:, 1])[:, None, None]
+    Z = P[:, 2][:, None, None]
+    return body_sdf(x, Y, Z)[:, 0, 0]
+
+
+def normals_at(V, e=0.0015, chunk=200000):
+    """Unit outward normals = normalised SDF gradient (central differences)."""
+    V = np.asarray(V, dtype=np.float64)
+    out = np.empty_like(V)
+    for i in range(0, len(V), chunk):
+        P = V[i:i + chunk]
+        g = np.empty_like(P)
+        for k in range(3):
+            dp = np.zeros(3)
+            dp[k] = e
+            g[:, k] = sdf_points(P + dp) - sdf_points(P - dp)
+        out[i:i + chunk] = g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-12)
+    return out.astype(np.float32)
+
+
+def surface_hit(origin, direction, max_t=1.2, n=2400):
+    """First intersection of a ray with the body surface -> (point, normal)."""
+    o = np.asarray(origin, float)
+    dvec = np.asarray(direction, float)
+    dvec = dvec / np.linalg.norm(dvec)
+    t = np.linspace(0, max_t, n)
+    P = o[None, :] + t[:, None] * dvec[None, :]
+    d = sdf_points(P)
+    idx = np.where((d[:-1] > 0) & (d[1:] <= 0))[0]
+    if len(idx) == 0:
+        return None, None
+    i = idx[0]
+    f = d[i] / (d[i] - d[i + 1])
+    p = P[i] + f * (P[i + 1] - P[i])
+    e = 1e-3
+    g = np.array([sdf_points([p + np.eye(3)[k] * e])[0] - sdf_points([p - np.eye(3)[k] * e])[0] for k in range(3)])
+    return p, g / np.linalg.norm(g)
 
 
 def build_body(h=0.004):
@@ -163,48 +215,59 @@ def inside_box(P, c, hsz, pad=0.012):
 
 
 # ---------------------------------------------------------------- livery
-# Silver/black boundary ("flow line"): silver above, black below.
-FLOW_X = [-4.2, -3.0, -2.4, -1.8, -1.2, -0.6, 0.0, 0.9]
-FLOW_Z = [0.80, 0.700, 0.640, 0.565, 0.475, 0.385, 0.290, 0.170]
+# Gloss black car.  Petronas-teal swoosh running from the cockpit along the
+# sidepod shoulder down to the floor ahead of the rear wheel (thickest in
+# the middle), twin teal pin-lines along the top of the nose, a chrome-silver
+# fade at the nose tip and dark panel shut-lines.
+SW_X = [-3.10, -2.80, -2.30, -1.80, -1.30, -0.95, -0.55]
+SW_Z = [0.235, 0.300, 0.410, 0.490, 0.540, 0.545, 0.500]
+SW_W = [0.000, 0.012, 0.024, 0.026, 0.020, 0.012, 0.003]
+
+
+def _tub_params(x):
+    t = np.array(sorted(TUB, key=lambda r: r[0]))
+    return [np.interp(x, t[:, 0], t[:, i]) for i in (1, 2, 3)]
+
+
+def _smooth(a, b, v):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def livery_fields(V):
-    """Per-vertex signed fields (metres) used by the paint shader.
-    d_silver > 0 : silver paint, d_teal > 0 : Petronas teal pin-line."""
+    """Per-vertex paint fields.
+    s_silver in [0,1] : chrome-silver fade amount (else gloss black)
+    d_teal  > 0       : Petronas teal (signed distance, metres)
+    d_gap   > 0       : panel shut-line"""
     x, y, z = V[:, 0], np.abs(V[:, 1]), V[:, 2]
-    T = np.interp(x, FLOW_X, FLOW_Z) + 0.012 * np.sin(x * 2.3)
-    d_silver = z - T
-    d_teal = 0.0055 - np.abs(z - (T - 0.019))
-    # second, thinner teal line sweeping down the sidepod flank
-    d_teal = np.maximum(d_teal, 0.0028 - np.abs(z - (T - 0.040)))
+    cz, hw, hh = _tub_params(x)
 
-    # AMG-style diagonal black stripes over the upper sidepods
-    region = (x < -1.13) & (x > -1.83) & (y > 0.27) & (d_silver > 0)
-    u = x + 0.42 * y
-    period, width = 0.165, 0.062
-    ph = np.mod(u, period) - period / 2
-    d_stripe = width / 2 - np.abs(ph)
-    stripe = region & (d_stripe > -0.01)
-    d_silver = np.where(stripe, np.minimum(d_silver, -d_stripe), d_silver)
+    # sidepod swoosh
+    zc = np.interp(x, SW_X, SW_Z)
+    w = np.interp(x, SW_X, SW_W)
+    d1 = np.where((x > SW_X[0]) & (x < SW_X[-1]) & (y > 0.16), w - np.abs(z - zc), -1.0)
+    # nose pin-lines
+    d2 = np.where((x > -0.40) & (x < 0.95) & (z > cz + 0.35 * hh), 0.0045 - np.abs(y - 0.62 * hw), -1.0)
+    d_teal = np.maximum(d1, d2)
+
+    # chrome fade on the lower nose tip
+    s_silver = _smooth(0.55, 0.92, x) * _smooth(cz + 0.4 * hh, cz - 0.6 * hh, z)
+
+    # panel shut-lines
+    g1 = np.abs(x - 0.02) * np.where(z > 0.18, 1, 99)
+    g2 = np.abs(x - (-2.06 + 0.45 * (z - 0.60))) * np.where((z > 0.30) & (x < -1.80), 1, 99)
+    g3 = np.abs(z - (0.30 - 0.10 * (x + 1.3))) * np.where((x < -1.30) & (x > -2.6) & (y > 0.30), 1, 99)
+    d_gap = 0.0011 - np.minimum(np.minimum(g1, g2), g3)
 
     # interiors are always black
     P = np.column_stack([x, y, z])
     black = (inside_box(P, INLET["c"], INLET["h"]) |
              inside_box(P, COCKPIT["c"], (COCKPIT["h"][0], COCKPIT["h"][1], 0.33), 0.0) |
              inside_box(P, AIRBOX["c"], AIRBOX["h"]))
-    # keep a silver rim on the cockpit edge
-    d_silver = np.where(black & (z < 0.62), -0.05, d_silver)
+    s_silver = np.where(black, 0.0, s_silver)
     d_teal = np.where(black, -0.05, d_teal)
-    # tail / gearbox black
-    d_silver = np.where(x < -3.25, np.minimum(d_silver, -0.05), d_silver)
-
-    # panel shut-lines (nose-to-chassis joint, engine cover split, sidepod panel)
-    g1 = np.abs(x - 0.02) * np.where(z > 0.18, 1, 99)
-    g2 = np.abs(x - (-2.06 + 0.45 * (z - 0.60))) * np.where((z > 0.30) & (x < -1.80), 1, 99)
-    g3 = np.abs(z - (0.34 - 0.10 * (x + 1.3))) * np.where((x < -1.30) & (x > -2.6) & (y > 0.30), 1, 99)
-    d_gap = 0.0011 - np.minimum(np.minimum(g1, g2), g3)
     d_gap = np.where(black, -0.05, d_gap)
-    return d_silver.astype(np.float32), d_teal.astype(np.float32), d_gap.astype(np.float32)
+    return s_silver.astype(np.float32), d_teal.astype(np.float32), d_gap.astype(np.float32)
 
 
 if __name__ == "__main__":

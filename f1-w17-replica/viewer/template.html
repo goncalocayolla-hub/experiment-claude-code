@@ -7,7 +7,7 @@
 <style>
   :root { --fg:#e9ecef; --muted:#9aa1a9; --panel:rgba(20,22,26,.72); --line:rgba(255,255,255,.10); --accent:#00A19C; }
   body[data-theme="light"] { --fg:#15171a; --muted:#59606a; --panel:rgba(255,255,255,.78); --line:rgba(0,0,0,.10); }
-  html,body { margin:0; height:100%; overflow:hidden; background:#0d0e10; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
+  html,body { margin:0; height:100%; overflow:hidden; background:#e6e7e9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
   canvas { display:block; width:100vw; height:100vh; touch-action:none; cursor:grab; }
   canvas:active { cursor:grabbing; }
   header { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; pointer-events:none; }
@@ -22,12 +22,12 @@
   button:hover { border-color:var(--line); }
   button.on { background:var(--accent); color:#fff; border-color:transparent; }
   .hint { position:fixed; bottom:72px; left:50%; transform:translateX(-50%); font-size:12px; color:var(--muted); white-space:nowrap; pointer-events:none; }
-  #status { position:fixed; inset:0; display:grid; place-items:center; font-size:14px; color:#9aa1a9; background:#0d0e10; transition:opacity .4s; }
+  #status { position:fixed; inset:0; display:grid; place-items:center; font-size:14px; color:#59606a; background:#e6e7e9; transition:opacity .4s; }
   #status.hidden { opacity:0; pointer-events:none; }
   @media (max-width:600px){ .title p{display:none} .hint{display:none} header{flex-direction:column} .tools{justify-content:flex-start} }
 </style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
 <canvas id="c"></canvas>
 <header>
   <div class="title"><h1><span class="bar"></span>Mercedes W17 · #12 Antonelli · 2026</h1><p>Procedural replica · drag to rotate 360°</p></div>

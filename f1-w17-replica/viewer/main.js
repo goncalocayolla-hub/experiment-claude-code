@@ -9,8 +9,8 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -20,10 +20,10 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
 scene.environment = envTex;
 
 const THEMES = {
-  dark: { bg: 0x0d0e10, floor: 0x0c0d0f, fog: 0x0d0e10, env: 1.0 },
-  light: { bg: 0xdfe2e6, floor: 0xb9bec4, fog: 0xdfe2e6, env: 1.1 },
+  dark: { bg: 0x0d0e10, floor: 0x0c0d0f, fog: 0x0d0e10, env: 1.0, shadow: 0.85 },
+  light: { bg: 0xeceef0, floor: 0xf4f5f6, fog: 0xeceef0, env: 0.9, shadow: 0.9 },
 };
-let theme = 'dark';
+let theme = 'light';
 
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
 const controls = new OrbitControls(camera, canvas);
@@ -49,7 +49,8 @@ key.shadow.bias = -0.0004;
 key.shadow.radius = 6;
 scene.add(key);
 
-const floorMat = new THREE.MeshLambertMaterial({ color: THEMES.dark.floor });
+// seamless "infinite" studio floor: receives shadows only, background shows through
+const floorMat = new THREE.ShadowMaterial({ opacity: 0.22 });
 const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 96), floorMat);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
@@ -73,71 +74,93 @@ function applyTheme(t) {
   theme = t;
   const th = THEMES[t];
   scene.background = new THREE.Color(th.bg);
-  scene.fog = new THREE.Fog(th.fog, 9, 26);
-  floorMat.color.set(th.floor);
+  scene.fog = null;
+  floorMat.opacity = t === 'light' ? 0.22 : 0.5;
   scene.environmentIntensity = th.env;
   document.body.dataset.theme = t;
 }
-applyTheme('dark');
+applyTheme('light');
 
 // ---- livery shader: the same signed-distance livery the Cycles renders use,
 // evaluated per pixel so paint edges stay razor sharp at any zoom.
 const LIVERY_GLSL = `
 varying vec3 vLiv;
-float gLivS = 1.0;
-float flowT(float x){
-  float X[8] = float[8](-4.2,-3.0,-2.4,-1.8,-1.2,-0.6,0.0,0.9);
-  float Z[8] = float[8](0.80,0.700,0.640,0.565,0.475,0.385,0.290,0.170);
-  float t = Z[0];
-  if (x >= X[7]) t = Z[7];
-  for (int i = 0; i < 7; i++) {
-    if (x >= X[i] && x < X[i+1]) t = mix(Z[i], Z[i+1], (x - X[i]) / (X[i+1] - X[i]));
-  }
-  return t + 0.012 * sin(x * 2.3);
+float gGap = 0.0;
+float i10(float x, float X[10], float V[10]){
+  if (x <= X[0]) return V[0];
+  if (x >= X[9]) return V[9];
+  float r = V[0];
+  for (int i = 0; i < 9; i++) if (x >= X[i] && x < X[i+1]) r = mix(V[i], V[i+1], (x - X[i]) / (X[i+1] - X[i]));
+  return r;
+}
+float i7(float x, float X[7], float V[7]){
+  if (x <= X[0]) return V[0];
+  if (x >= X[6]) return V[6];
+  float r = V[0];
+  for (int i = 0; i < 6; i++) if (x >= X[i] && x < X[i+1]) r = mix(V[i], V[i+1], (x - X[i]) / (X[i+1] - X[i]));
+  return r;
 }
 bool inBox(vec3 p, vec3 c, vec3 h, float pad){ vec3 d = abs(p - c) - h - pad; return max(d.x, max(d.y, d.z)) <= 0.0; }
 float aa(float d){ float w = max(fwidth(d), 1e-5); return smoothstep(-w, w, d); }
 `;
+// identical to sdf_body.livery_fields(): gloss black, teal swoosh + nose pin-lines,
+// chrome fade at the nose tip, panel shut-lines.
 const LIVERY_MAIN = `
 {
+  float TX[10] = float[10](-2.00,-1.70,-1.30,-0.85,-0.45,0.00,0.30,0.62,0.88,0.99);
+  float TCZ[10] = float[10](0.340,0.360,0.370,0.370,0.370,0.330,0.260,0.190,0.138,0.118);
+  float THW[10] = float[10](0.200,0.240,0.250,0.228,0.185,0.140,0.114,0.094,0.072,0.040);
+  float THH[10] = float[10](0.260,0.282,0.292,0.290,0.225,0.140,0.100,0.066,0.040,0.024);
+  float SX[7] = float[7](-3.10,-2.80,-2.30,-1.80,-1.30,-0.95,-0.55);
+  float SZ[7] = float[7](0.235,0.300,0.410,0.490,0.540,0.545,0.500);
+  float SW[7] = float[7](0.000,0.012,0.024,0.026,0.020,0.012,0.003);
   vec3 p = vec3(vLiv.x, abs(vLiv.y), vLiv.z);
   float x = p.x, y = p.y, z = p.z;
-  float T = flowT(x);
-  float dS = z - T;
-  float dT = max(0.0055 - abs(z - (T - 0.019)), 0.0028 - abs(z - (T - 0.040)));
-  if (x < -1.13 && x > -1.83 && y > 0.27 && dS > 0.0) {
-    float ph = mod(x + 0.42 * y, 0.165) - 0.0825;
-    float dStr = 0.031 - abs(ph);
-    if (dStr > -0.01) dS = min(dS, -dStr);
-  }
-  bool blk = inBox(p, vec3(-1.13, 0.44, 0.537), vec3(0.17, 0.142, 0.064), 0.012)
-          || inBox(p, vec3(-1.27, 0.0, 0.86), vec3(0.355, 0.2, 0.33), 0.0)
-          || inBox(p, vec3(-1.62, 0.0, 0.858), vec3(0.12, 0.07, 0.07), 0.012);
-  if (blk && z < 0.62) dS = -0.05;
-  if (blk) dT = -0.05;
-  if (x < -3.25) dS = min(dS, -0.05);
+  float cz = i10(x, TX, TCZ), hw = i10(x, TX, THW), hh = i10(x, TX, THH);
+  float zc = i7(x, SX, SZ), w = i7(x, SX, SW);
+  float d1 = (x > -3.10 && x < -0.55 && y > 0.16) ? w - abs(z - zc) : -1.0;
+  float d2 = (x > -0.40 && x < 0.95 && z > cz + 0.35 * hh) ? 0.0045 - abs(y - 0.62 * hw) : -1.0;
+  float dT = max(d1, d2);
+  float sS = smoothstep(0.55, 0.92, x) * (1.0 - smoothstep(cz - 0.6 * hh, cz + 0.4 * hh, z));
   float g1 = z > 0.18 ? abs(x - 0.02) : 9.0;
   float g2 = (z > 0.30 && x < -1.80) ? abs(x - (-2.06 + 0.45 * (z - 0.60))) : 9.0;
-  float g3 = (x < -1.30 && x > -2.6 && y > 0.30) ? abs(z - (0.34 - 0.10 * (x + 1.3))) : 9.0;
-  float dG = blk ? -0.05 : 0.0011 - min(g1, min(g2, g3));
-  float ms = aa(dS), mt = aa(dT), mg = aa(dG);
-  vec3 col = mix(uBlack, uSilver, ms);
-  float met = mix(0.0, 1.0, ms), rough = mix(0.48, 0.24, ms);
-  gLivS = max(ms, mt);
-  col = mix(col, uTeal, mt); met = mix(met, 0.25, mt); rough = mix(rough, 0.28, mt);
+  float g3 = (x < -1.30 && x > -2.6 && y > 0.30) ? abs(z - (0.30 - 0.10 * (x + 1.3))) : 9.0;
+  float dG = 0.0011 - min(g1, min(g2, g3));
+  bool blk = inBox(p, vec3(-1.13, 0.44, 0.548), vec3(0.17, 0.14, 0.06), 0.012)
+          || inBox(p, vec3(-1.27, 0.0, 0.86), vec3(0.355, 0.2, 0.33), 0.0)
+          || inBox(p, vec3(-1.62, 0.0, 0.84), vec3(0.12, 0.074, 0.092), 0.012);
+  if (blk) { sS = 0.0; dT = -0.05; dG = -0.05; }
+  float mt = aa(dT), mg = aa(dG);
+  vec3 col = mix(uBlack, uSilver, sS);
+  float met = mix(0.0, 1.0, sS), rough = mix(0.30, 0.18, sS);
+  col = mix(col, uTeal, mt); met = mix(met, 0.25, mt); rough = mix(rough, 0.26, mt);
   col = mix(col, vec3(0.002), mg); met = mix(met, 0.0, mg); rough = mix(rough, 0.8, mg);
+  gGap = mg;
   diffuseColor.rgb = col;
+  diffuseColor.a = 1.0;
   metalnessFactor = met;
   roughnessFactor = rough;
 }
 `;
+// deep gloss black under a thick clear coat (non-metallic base, mirror coat)
+const _gb = {};
+function glossBlack(name) {
+  return _gb[name] || (_gb[name] = new THREE.MeshPhysicalMaterial({
+    name, color: 0x060708, metalness: 0.0, roughness: 0.32, clearcoat: 1.0, clearcoatRoughness: 0.03 }));
+}
+let _cf = null;
+function carbonMat() {
+  return _cf || (_cf = new THREE.MeshPhysicalMaterial({
+    name: 'carbon', color: 0x0b0c0e, metalness: 0.0, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.06 }));
+}
 const carInv = { value: new THREE.Matrix4() };
 function liveryMaterial() {
-  const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.3 });
+  const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.2,
+    vertexColors: true });
   mat.name = 'W17_livery_shader';
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uSilver = { value: new THREE.Color('#B9BCC0') };
-    sh.uniforms.uBlack = { value: new THREE.Color('#0A0B0C') };
+    sh.uniforms.uBlack = { value: new THREE.Color('#08090B') };
     sh.uniforms.uTeal = { value: new THREE.Color('#00A19C') };
     sh.uniforms.uCarInv = carInv;
     // glTF is Y-up: blender (x, y, z) = three (x, -z, y)
@@ -148,7 +171,11 @@ function liveryMaterial() {
     sh.fragmentShader = 'uniform vec3 uSilver; uniform vec3 uBlack; uniform vec3 uTeal;\n' + LIVERY_GLSL +
       sh.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + LIVERY_MAIN)
       .replace('#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\n material.clearcoat *= mix(0.3, 1.0, gLivS);');
+        '#include <lights_physical_fragment>\n material.clearcoat *= (1.0 - gGap);')
+      // baked ray-traced AO lives in the vertex-colour alpha
+      .replace('#include <aomap_fragment>',
+        '#include <aomap_fragment>\n { float ao = mix(1.0, vColor.a, 0.9); reflectedLight.indirectDiffuse *= ao;' +
+        ' reflectedLight.indirectSpecular *= mix(1.0, ao, 0.75); reflectedLight.directDiffuse *= mix(1.0, ao, 0.35); }');
   };
   return mat;
 }
@@ -173,7 +200,9 @@ loader.parse(bin, '', (gltf) => {
       o.receiveShadow = true;
       const m = o.material;
       if (m && m.name && /^W17_paint/.test(m.name)) { o.material = liveryMaterial(); }
-      else if (m && m.name && /silver|halo/i.test(m.name)) { m.envMapIntensity = 1.35; }
+      else if (m && m.name && /^(gloss_black|halo)/.test(m.name)) { o.material = glossBlack(m.name); }
+      else if (m && m.name && /^carbon(\.|$)/.test(m.name)) { o.material = carbonMat(); }
+      else if (m && m.name && /silver/i.test(m.name)) { m.envMapIntensity = 1.35; }
     }
   });
   scene.add(car);
@@ -183,8 +212,8 @@ loader.parse(bin, '', (gltf) => {
 
 // ---- camera presets (car points along +x)
 const VIEWS = {
-  three: [4.6, 1.5, 5.2], front: [6.2, 0.75, 0.0], side: [0.0, 0.9, 7.6],
-  rear: [-6.0, 1.4, -2.6], top: [0.01, 8.5, 0.0], cockpit: [1.2, 1.55, 1.6],
+  three: [3.7, 1.15, 4.2], front: [5.2, 0.62, 0.0], side: [0.0, 0.75, 6.4],
+  rear: [-4.9, 1.2, -2.2], top: [0.01, 7.6, 0.0], cockpit: [1.2, 1.55, 1.6],
 };
 let anim = null;
 function setView(name, instant = false) {
