@@ -13,6 +13,15 @@ paint line and decal comes from the code in this folder.
 
 ![top](renders/w17_top.png)
 
+### Interactive 360° viewer
+Open **`viewer/w17_viewer.html`** in any modern browser by double-clicking it. It is a
+single 4.7 MB file that works offline, with three.js, the viewer and the model all
+inlined. You can drag to rotate 360°, scroll or pinch to zoom, and right-drag to pan.
+Preset views (3/4, front, side, rear, top, cockpit), auto-rotate, a light/dark studio
+toggle and a "Save image" button are included. The livery is evaluated per pixel on the
+GPU with the same formula the Cycles renders use, so the paint lines stay sharp at any
+zoom. To rebuild it, run `bash viewer/build_viewer.sh` (needs node/npm).
+
 `w17_antonelli.glb` is the model as a standard glTF 2.0 binary. It has no required
 extensions and no Draco compression, so it opens anywhere: Windows 3D Viewer, macOS
 Preview/Quick Look, Blender, or https://gltf-viewer.donmccurdy.com. The livery and helmet

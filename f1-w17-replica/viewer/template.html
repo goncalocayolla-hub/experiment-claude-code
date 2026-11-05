@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W17 Replica Viewer</title>
+<style>
+  :root { --fg:#e9ecef; --muted:#9aa1a9; --panel:rgba(20,22,26,.72); --line:rgba(255,255,255,.10); --accent:#00A19C; }
+  body[data-theme="light"] { --fg:#15171a; --muted:#59606a; --panel:rgba(255,255,255,.78); --line:rgba(0,0,0,.10); }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0d0e10; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); }
+  canvas { display:block; width:100vw; height:100vh; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  header { position:fixed; top:16px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; pointer-events:none; }
+  .title { pointer-events:auto; background:var(--panel); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .title h1 { margin:0; font-size:15px; font-weight:650; letter-spacing:.01em; }
+  .title p { margin:3px 0 0; font-size:12px; color:var(--muted); }
+  .title .bar { display:inline-block; width:22px; height:3px; background:var(--accent); border-radius:2px; vertical-align:middle; margin-right:8px; }
+  .tools { pointer-events:auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  nav { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:4px; background:var(--panel); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:12px; padding:5px; max-width:calc(100vw - 32px); overflow-x:auto; }
+  button { font:inherit; font-size:13px; color:var(--fg); background:transparent; border:1px solid transparent; border-radius:8px; padding:7px 12px; cursor:pointer; white-space:nowrap; }
+  .tools button { background:var(--panel); backdrop-filter:blur(10px); border-color:var(--line); }
+  button:hover { border-color:var(--line); }
+  button.on { background:var(--accent); color:#fff; border-color:transparent; }
+  .hint { position:fixed; bottom:72px; left:50%; transform:translateX(-50%); font-size:12px; color:var(--muted); white-space:nowrap; pointer-events:none; }
+  #status { position:fixed; inset:0; display:grid; place-items:center; font-size:14px; color:#9aa1a9; background:#0d0e10; transition:opacity .4s; }
+  #status.hidden { opacity:0; pointer-events:none; }
+  @media (max-width:600px){ .title p{display:none} .hint{display:none} header{flex-direction:column} .tools{justify-content:flex-start} }
+</style>
+</head>
+<body data-theme="dark">
+<canvas id="c"></canvas>
+<header>
+  <div class="title"><h1><span class="bar"></span>Mercedes W17 · #12 Antonelli · 2026</h1><p>Procedural replica · drag to rotate 360°</p></div>
+  <div class="tools">
+    <button id="rotate">Auto-rotate: on</button>
+    <button id="theme">Light / dark</button>
+    <button id="shot">Save image</button>
+  </div>
+</header>
+<div class="hint">Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to pan</div>
+<nav>
+  <button data-view="three" class="on">3/4</button>
+  <button data-view="front">Front</button>
+  <button data-view="side">Side</button>
+  <button data-view="rear">Rear</button>
+  <button data-view="top">Top</button>
+  <button data-view="cockpit">Cockpit</button>
+</nav>
+<div id="status">Loading model…</div>
+<script>window.W17_GLB="__GLB__";</script>
+<script>__BUNDLE__</script>
+</body>
+</html>
