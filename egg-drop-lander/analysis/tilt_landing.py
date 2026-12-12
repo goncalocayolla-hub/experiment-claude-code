@@ -26,7 +26,7 @@ KG, CG, KSH = 3e5, 40.0, 2e4
 
 def mass_props(stl_dir, legs):
     """returns dict for P and S: mass, CoM (x,z) in flight coords (m), inertia about y through CoM."""
-    P = {"tiles_f": 0.0375, "hub_f": 0.0077, "cradle_f": 0.0145}
+    P = {"tiles_f": 0.0375, "hub_f": 0.0077, "cradle_f": 0.0159}
     m = 0; S1 = np.zeros(2); I0 = 0
     for n, mm in P.items():
         me = trimesh.load(f"{stl_dir}/{n}.stl"); me.apply_scale(1e-3); me.density = mm / me.volume
@@ -61,7 +61,7 @@ class Body:
     def axis_z(s): c, n = s.R(); return np.array([n, c])      # body z axis in world
     def axis_x(s): c, n = s.R(); return np.array([c, -n])
 
-def run(theta_deg, beta_deg, v0=5.52, m_leg=0.0029, T=0.30, dt=2e-6, stl="flight_stl", foot_tie=False, hist=None, k_belt=0.0, r_pre=3.0, rim_r=0.0268):
+def run(theta_deg, beta_deg, v0=5.52, m_leg=0.0029, T=0.30, dt=2e-6, stl="flight_stl", foot_tie=False, hist=None, k_belt=0.0, r_pre=3.0, rim_r=0.0268, k_belt_v=0.0, frames=None, hoop_c=0.0357):
     beta = math.radians(beta_deg)
     mp = mass_props(stl, dict(beta=beta, m_leg=m_leg))
     P, S = Body(mp["mP"], mp["IP"], mp["cP"]), Body(mp["mS"], mp["IS"], mp["cS"])
@@ -125,7 +125,7 @@ def run(theta_deg, beta_deg, v0=5.52, m_leg=0.0029, T=0.30, dt=2e-6, stl="flight
                 ploc = pp
             else:
                 Hw = S.pt((0.0, 0.014)); P0 = P.pt((0.0, 0.0)); q = Hw - P0; along = q @ zP
-                lat = -((q - along * zP) @ xS_); c = 0.0307
+                lat = -((q - along * zP) @ xS_); c = hoop_c
                 ploc = (float(0.0), float(along))   # point on the payload axis at hoop height
             if abs(lat) > c:
                 sg = 1 if lat > 0 else -1
@@ -145,7 +145,8 @@ def run(theta_deg, beta_deg, v0=5.52, m_leg=0.0029, T=0.30, dt=2e-6, stl="flight
         Fl = -k_lat * u - 0.3 * du
         gap = rim_r - 0.0225 * math.sqrt(max(0.0, 1 - ((29 - min(max(d, 0), 29)) / 29) ** 2)) if d > 0 else 1.0
         Frim = 2e4 * (abs(u) - gap) * (1 if u > 0 else -1) if abs(u) > gap else 0.0
-        fE = (Fv - Fr) * zP + (Fl - Frim) * xP
+        Fbv = -k_belt_v * (d - deq) / 1000 * -1 if k_belt_v else 0.0   # belt friction drag: soft vertical spring about rest
+        fE = (Fv - Fr + Fbv) * zP + (Fl - Frim) * xP
         FE = FE + fE; addP((0.0, egg_tip0), -fE)
         if t < settle:
             FE = FE - 1.0 * (EV - P.V); FP = FP + 1.0 * (EV - P.V)
@@ -187,6 +188,11 @@ def run(theta_deg, beta_deg, v0=5.52, m_leg=0.0029, T=0.30, dt=2e-6, stl="flight
             ob = P.pt((0, -0.054)) - S.pt((0, -0.054)); out["lat_rel"] = max(out["lat_rel"], abs(ob @ xS) * 1000)
             out["phiS_max"] = max(out["phiS_max"], abs(math.degrees(S.phi)))
             out["phiP_max"] = max(out.get("phiP_max", 0), abs(math.degrees(P.phi)))
+            if frames is not None and ground is not None and int(round(t / dt)) % 250 == 0:
+                frames.append([round(t - settle, 5), round(float(S.X[0] - ground * 0) * 1000, 2), round(float(S.X[1] - ground) * 1000, 2), round(S.phi, 5),
+                               round(float(P.X[0]) * 1000, 2), round(float(P.X[1] - ground) * 1000, 2), round(P.phi, 5),
+                               round(u * 1000, 2), round((d - deq), 2), round(math.hypot(Fv + Fbv, Fl), 2), round(abs(Fl), 2),
+                               round(-(o @ zS) * 1000, 1), round(float(math.hypot(*P.V)), 2)])
             if hist is not None and ground is not None and int(t / dt) % 500 == 0:
                 hist.append((t - settle, math.degrees(S.phi), math.degrees(P.phi), [round(float(S.pt(fp)[1] - ground) * 1000, 1) for fp, _, _ in feet],
                              round(float(S.X[0]) * 1000, 1), round(float(P.X[0]) * 1000, 1), round(-(o @ zS) * 1000, 1), round(float(ob @ xS) * 1000, 1)))

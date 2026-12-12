@@ -35,6 +35,9 @@ sock_d    = 12;
 mast      = 8;      // mast outer (square box)
 mast_wall = 1.2;
 
+belt_z    = 1;      // egg waist (equator) height: belt band seat
+post_top  = belt_z + 5.5;
+
 // ---------------- hub ----------------
 stroke_room = 120;  // free travel before hub touches hoop / basket touches ground
 hoop_h    = 8;
@@ -169,8 +172,26 @@ module shoulders() {
         translate([53.0, -3, sh_z-eps]) cube([1.6, 6, 2.2]);
     }
 }
+module belt_posts() {   // two posts at 90/270 deg with free tops: the waist belt band hooks over them
+    pi_ = 30.5; pt = 3;     // post inner face radius (8 mm clear of a 45 mm egg), post thickness
+    for (s=[-1,1]) mirror([0, s<0 ? 1 : 0, 0]) {
+        translate([-2, pi_, rim_z-4]) cube([4, pt, post_top-(rim_z-4)]);
+        // bridge from the rim out to the post, with a 45 deg gusset underneath (printable)
+        hull(){
+            translate([-2, bas_r-1, rim_z-4]) cube([4, pi_+pt-(bas_r-1), 4]);
+            translate([-2, bas_r-1, rim_z-4-(pi_+pt-bas_r)]) cube([4, 1, 1]);
+        }
+        // band seat at the egg waist: ledge below, sloped lip on top
+        translate([-2, pi_+pt-eps, belt_z-2.6]) cube([4, 1.6, 1.2]);
+        hull(){
+            translate([-2, pi_+pt-eps, post_top-1.2]) cube([4, 1.6, 1.2]);
+            translate([-2, pi_+pt-eps, post_top-2.8]) cube([4, 0.2, 0.2]);
+        }
+    }
+}
 module cradle_flight() {
     basket();
+    belt_posts();
     for (a=[45,135,225,315]) {
         lug(a, bas_bot, bas_r-1, 6.5);      // sling band lugs (bottom)
         rim_hook(a);                        // hammock + retention hooks

@@ -2,8 +2,8 @@
 
 ![Assembled lander](images/assembly_low.png)
 
-A raw egg falls 10 m onto hard ground and survives. The lander weighs **about 88 g without the egg**:
-77.6 g of printed PLA, plus 8 rubber bands and a little tape. Every part prints flat or upright
+A raw egg falls 10 m onto hard ground and survives. The lander weighs **about 90 g without the egg**:
+79.0 g of printed PLA, plus 9 rubber bands and a little tape. Every part prints flat or upright
 **with no supports**. The build uses rubber bands and tape, but no parachute.
 
 ---
@@ -58,12 +58,35 @@ only stable position. A planar rigid-body simulation with flat-plate aerodynamic
   | Level with a 0.5 rad/s flick | 12° |
   | Level with a 1 rad/s flick | 24° |
   | Sideways (90°) | flips over once, then 50–70° |
-* The legs touch before the canopy up to ~70° of tilt, but I only treat **≤ 15° at touchdown** as
-  safe for the egg. Hence the level, two-hand, no-flick release in section 8, and a calm day.
+* The legs touch before the canopy up to ~70° of tilt, but the egg load rises with tilt (next
+  section). Aim for **≤ 5° at touchdown**: hence the level, two-hand, no-flick release in
+  section 8, and a calm day.
 
 ![Fall attitude](images/plot_attitude.png)
 
-An interactive 3D model (rotate, explode, play the landing stroke) is in `viewer/index.html`.
+### What a tilted landing does to the egg (why there is a waist belt)
+
+With a tilt, one leg touches first, the stool pivots on it and the payload swings sideways inside
+the stool. `analysis/tilt_landing.py` models this as planar rigid bodies (stool, payload, egg) in
+the plane of a leg diagonal, with the real band laws, foot friction and every contact between
+payload and stool. Without a belt, from 10° upward the egg swung into the basket rim (31–41 N of
+rim contact). Hence the **waist belt**: one band round the egg's widest point, hooked over two
+posts on the cradle. With it (3.5 kg band reading, Cd 1.17):
+
+| Tilt at touchdown | Egg peak (total) | Side load | Egg shift | Rim contact |
+|---|---|---|---|---|
+| 0° | 17.5 N | 0 N | 0 mm | none |
+| 5° | 17.5 N | 12 N | 4 mm | none |
+| 10° | 28.3 N | 24.5 N | 8.5 mm | none |
+| 20° | 27.5 N | 23.2 N | 8 mm | none |
+
+Raw eggs crack at roughly 30–50 N, so 10–20° is **marginal**: release level. Splaying the legs
+outward was also tested: it does not lower the egg load (it only makes the lander harder to tip
+over afterwards), so the legs stay straight. After any tilted landing the lander hops 0.4–0.7 m
+and tumbles; that second contact is **not modelled**, which is one more reason the test drops in
+section 7 matter.
+
+An interactive 3D model (rotate, explode, play the level or tilted landing) is in `viewer/index.html`.
 Open it through a local web server, e.g. `python3 -m http.server` in `viewer/`.
 
 ## 2. What to print
@@ -76,7 +99,7 @@ so infill hardly matters), **no supports**, no brim (add one to the legs if they
 |---|---|---|---|---|
 | `stl/tile.stl` | **4** | as exported (flat, ribs up) | 9.4 g | The canopy. The skin is exactly 2 layers (0.4 mm), so the first layer must be 0.2 mm. |
 | `stl/hub.stl` | 1 | as exported (cross on the bed, mast up) | 7.7 g | Carries the canopy. The mast plugs into the cradle. |
-| `stl/cradle.stl` | 1 | as exported (basket on the bed) | 14.5 g | Egg basket, arms, shoulders and band hooks. Print slowly: the two thin arms rise separately until they meet at the top. |
+| `stl/cradle.stl` | 1 | as exported (basket on the bed) | 15.9 g | Egg basket, arms, shoulders, band hooks and the two belt posts. Print slowly: the two thin arms rise separately until they meet at the top. |
 | `stl/hoop.stl` | 1 | as exported | 6.2 g | The stool ring. |
 | `stl/leg.stl` | **4** | as exported (lying flat) | 2.9 g | Stool legs. 194 mm long, so on a 220 mm bed lay them along one axis. |
 | *optional* `stl/options/gauge_40_80mm.stl` | 1 | upright | — | Measuring step for test A. Not part of the lander. |
@@ -93,6 +116,7 @@ Your slicer should show **about 78 g in total** (slicer estimates vary by ±5 %)
 | **Sling bands** | 4 identical, plus spares | Natural rubber, about **3 mm wide**, **45–55 mm long laid flat** (relaxed loop of ~90–110 mm), e.g. US size #30/#31 or "50 × 3 mm". The scale test decides whether they're right. |
 | **Hammock bands** | 2, plus spares | Short and fairly strong: 30–40 mm laid flat. Or use longer ones wrapped twice. |
 | **Retention bands** | 2 | Thin (1–2 mm wide), 60–90 mm laid flat. |
+| **Belt band** | 1 | Thin (1–2 mm wide), 60–76 mm laid flat: snug round the egg's waist with both ends over the posts. |
 | Thin tape (Scotch or masking) | ~40 cm | For the canopy seams. Keep it light, ~1–2 g in total. |
 | Kitchen scale (5 kg) | 1 | For calibration and the final weigh-in. |
 | Hard-boiled eggs | 2–3 | Practice eggs: same size, mass and shell as a raw egg, without the mess. |
@@ -155,7 +179,7 @@ at an **80 mm** gap is typically 2.0–2.9 kg.
 
 ### Test B: hammock (must pass)
 
-1. Put a **hard-boiled practice egg** in (see step 7) with its retention bands.
+1. Put a **hard-boiled practice egg** in (see step 7) with its retention bands and belt band.
 2. With the lander on the tared scale, press **straight down on top of the egg**. Put a bottle cap
    or the back of a spoon between your finger and the egg to spread the load.
 3. At **1.0 kg** the egg should visibly sink (**≥ 5 mm**) into the basket. If it hardly moves,
@@ -169,7 +193,7 @@ at an **80 mm** gap is typically 2.0–2.9 kg.
 ### Test C: weight (must pass)
 
 Weigh the complete lander with all bands and tape, **without the egg**. It must be **≤ 100 g**.
-The expected figure is ~86–90 g. If you're over, remove excess tape, use lighter retention bands
+The expected figure is ~88–92 g. If you're over, remove excess tape, use lighter retention bands
 or print the 122 mm tiles.
 
 ---
@@ -183,6 +207,9 @@ or print the 122 mm tiles.
 8. Add the 2 **retention bands**: from a rim hook, up over the top of the egg, down to the
    opposite hook, crossing as an X. Make them snug, not tight. Light finger pressure on top of the
    egg should move it a few mm.
+9. Add the **belt band**: loop it once round the egg at its widest point (level with the two post
+   tops), pull one end out to each post and hook it over the post's top notch. It should hold the
+   egg centred without pressing it down: the egg must still sink in test B.
 
 ---
 
@@ -222,13 +249,15 @@ or print the 122 mm tiles.
 | Rubber bands vary a lot | Kitchen-scale tests A and B with pass windows, plus test drops with telltales |
 | Rebound slams the egg | Hammock plus retention bands. The egg never sits on hard plastic (checked in simulation) |
 | Payload bottoms out | 120 mm of travel available against ~80 mm used. Test A lower limit and the over-travel flag |
-| Egg slides into the frame | ≥ 4 mm side clearance. The hammock and retention X keep it centred |
+| Egg slides into the frame | ≥ 4 mm side clearance. The hammock, retention X and waist belt keep it centred (rim contact 0 N up to 20° tilt in the 2-D model) |
+| Lands tilted | Waist belt; level release. 18 N at ≤ 5°, 28 N at 10–20° (marginal) |
 | Canopy flips over | Centre of mass is ~106 mm below the canopy, so it's pendulum-stable |
 | Over 100 g | Test C, plus the lighter 122 mm tile option |
 | Stool falls off in flight | Twist-lock plus band pre-tension. It can't come off unless you turn it 90° |
 
-**Honest limits:** the simulation is one-dimensional (a straight drop). Landing at an angle
-(wind) wasn't simulated, and crack strength varies from egg to egg. The test drops in section 7
+**Honest limits:** the level-landing simulation is one-dimensional; tilted landings use a 2-D
+(planar) model of the first 0.12 s only, so the hop and tumble after a tilted landing aren't
+simulated. Crack strength varies from egg to egg. The test drops in section 7
 cover those gaps, so do them.
 
 ---
@@ -242,9 +271,12 @@ egg-drop-lander/
 ├── stl/                          print files (tile ×4, hub, cradle, hoop, leg ×4)
 │   └── options/                  calibration gauge, lighter tiles
 ├── images/                       renders and plots
+├── viewer/                       interactive 3D viewer + drop simulator (index.html, models.json, tilt.json)
 └── analysis/
     ├── drop_model.py             fall + impact simulation (payload, stool, egg, hammock)
     ├── calibration_window.py     band sweep → scale-reading pass window
+    ├── attitude_stability.py     does it fall canopy-up? (planar flight model)
+    ├── tilt_landing.py           tilted landing: stool, payload, egg, belt (planar contact model)
     └── make_plots.py             plots used above
 ```
 

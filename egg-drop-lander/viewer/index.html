@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Egg drop lander 3D model</title>
-<meta name="claude:search" content="Full-screen interactive 3D CAD viewer and physics simulator of a 3D-printed egg drop lander: drag canopy, egg basket on rubber-band suspension inside a four-legged stool. Orbit 360 degrees, explode the parts, show dimensions or wireframe, pull-test the suspension against a kitchen-scale reading, and run a live 10 m concrete drop simulation with egg force telemetry.">
+<meta name="claude:search" content="Full-screen interactive 3D CAD viewer and physics simulator of a 3D-printed egg drop lander: drag canopy, egg basket on rubber-band suspension with a waist belt band, inside a four-legged stool. Orbit 360 degrees, explode the parts, show dimensions or wireframe, pull-test the suspension against a kitchen-scale reading, and run a 10 m concrete drop simulation, level or landing tilted 5 to 20 degrees, with egg force telemetry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,7 @@ button:hover{background:#e2e8f0}
 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 button.t.on{background:rgba(249,115,22,.14);color:#c2410c;border-color:rgba(249,115,22,.35)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .link{background:none;border:0;min-height:0;color:var(--mute);font-size:12px;padding:0}
 .link:hover{background:none}.link.on{color:#c2410c;background:none}
 #drop{background:linear-gradient(90deg,#f97316,#ea580c);color:#fff;border:0;min-height:46px;font-size:14px;width:100%;box-shadow:0 6px 16px rgba(249,115,22,.3)}
@@ -48,6 +49,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .box li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .box li.m{color:var(--mute);border-top:1px solid #e2e8f0;margin-top:3px;padding-top:4px}
 .box b{font-weight:700}
+.box table{width:100%;border-collapse:collapse;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:11px}
+.box td,.box th{padding:2px 3px;text-align:right}.box th{color:var(--mute);font-weight:600}.box td:first-child,.box th:first-child{text-align:left}
 .scale{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#0f172a;color:#fff}
 .scale b{font-family:"JetBrains Mono",monospace;font-size:20px}
 .scale span{font-size:12px;color:#cbd5e1}
@@ -62,6 +65,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .metrics b{display:block;font-family:"JetBrains Mono",monospace;font-size:15px;margin-top:1px}
 .metrics em{display:block;font-style:normal;font-size:10px;color:var(--mute)}
 #chart{width:100%;height:92px;display:block;margin-top:8px;border-radius:8px;background:rgba(248,250,252,.9);border:1px solid #e2e8f0}
+#hits{list-style:none;margin:6px 0 0;padding:0;font-size:11px;color:var(--mute);max-height:66px;overflow-y:auto}
+#hits li{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+#hits li.on{color:var(--ink);font-weight:700}
+#hits li.w{color:#b45309}
 #tip{position:fixed;pointer-events:none;max-width:260px;background:rgba(15,23,42,.92);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;display:none;z-index:5}
 #tip b{color:#fdba74}#tip p{margin:4px 0 0;color:#cbd5e1}
 #tip .q{float:right;font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.12);border-radius:5px;padding:0 5px;margin-left:8px}
@@ -70,7 +77,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
 @media(max-width:760px){
  #hud{display:block}
- aside{top:60px;width:calc(100vw - 24px);max-height:calc(100vh - 330px)}
+ aside{top:60px;width:calc(100vw - 24px);max-height:calc(100vh - 400px)}
  aside.hide{display:none}
  header{padding:8px 10px;max-width:calc(100vw - 120px)}header .hint{display:none}
  .metrics b{font-size:13px}#chart{height:70px}
@@ -84,7 +91,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 <header class="card">
   <h1><i></i>Egg drop lander <span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">3D CAD</span></h1>
-  <div class="chips mono"><span class="chip o">≈ 88 g PLA + bands</span><span class="chip" id="chipv">10 m drop · 5.5 m/s landing</span></div>
+  <div class="chips mono"><span class="chip o">79 g PLA · ≈ 90 g with bands</span><span class="chip">v2 · waist belt</span><span class="chip" id="chipv">10 m drop · 5.5 m/s landing</span></div>
   <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom · hover a part</div>
 </header>
 
@@ -108,9 +115,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <h2><span>10 m drop simulation</span></h2>
     <button id="drop">Simulate 10 m concrete drop</button>
     <div class="grid g2" style="margin-top:8px">
+      <select id="tilt" aria-label="Landing tilt" style="grid-column:1/-1"><option value="0">Landing tilt: 0° (level, live model)</option><option value="5">Landing tilt: 5° (2-D model)</option><option value="10">Landing tilt: 10° (2-D model)</option><option value="20">Landing tilt: 20° (2-D model)</option></select>
       <select id="speed" aria-label="Playback speed"><option value="0.05">Slow-mo 1/20×</option><option value="0.2">Slow-mo 1/5×</option><option value="1">Real time</option></select>
       <select id="ham" aria-label="Hammock"><option value="ok">Hammock: as designed</option><option value="soft">Hammock: too loose</option></select>
     </div>
+    <p class="small" id="tiltnote">Level landing: the live model below reacts to every slider.</p>
     <div style="margin-top:10px">
       <div class="row"><label for="cd">Canopy drag (Cd)</label><span id="cdv">1.17</span></div>
       <input id="cd" type="range" min="0.80" max="1.20" step="0.01" value="1.17">
@@ -131,8 +140,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <p class="small" id="pullnote">Gap hub-to-hoop: 120 mm. Push down to a 40 mm gap to compare with the 3.2–3.9 kg window.</p>
   </div>
   <div class="box">
-    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>Printable BOM (77.6 g)</b><b style="color:#c2410c">No supports</b></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>Printable BOM (79.0 g)</b><b style="color:#c2410c">No supports</b></div>
     <ul class="mono" id="bom"></ul>
+  </div>
+  <div class="box">
+    <b>What if it lands tilted?</b> One leg touches first. The payload then swings sideways inside the stool and pushes the egg sideways. The waist belt holds the egg centred, so it never reaches the basket rim.
+    <table id="tilttab"><tr><th>Tilt</th><th>Egg peak</th><th>Side load</th><th>Egg shift</th></tr></table>
+    <p class="small" style="margin-top:6px">Crack range is about 30–50 N. Release it level (within 5°) for the 18 N case. After any tilted landing the lander hops and tumbles; the second contact is not modelled.</p>
   </div>
   <div class="box">
     <b>Falls canopy-up?</b> Yes. The canopy is 105 mm above the centre of mass, so it weathervanes upright. It swings slowly, though, so let go of it level: the tilt you release it with is roughly the tilt it lands with.
@@ -148,6 +162,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div><small>Egg status</small><b id="mst" style="color:var(--mute)">—</b><em>crack ≈ 30–50 N</em></div>
   </div>
   <canvas id="chart"></canvas>
+  <ul id="hits" class="mono"></ul>
 </div>
 <div id="tip"></div>
 
@@ -156,7 +171,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 <script>
 {
 // ================= physics (port of analysis/drop_model.py; cross-checked against Python to 0.1 N) =================
-const G=9.81,RHO=1.2,GEO={Ra:62,rl:31.5,d0:61.5,L0:48,n:4},MS={mp:0.1262,ms:0.0204,me:0.060};
+const G=9.81,RHO=1.2,GEO={Ra:62,rl:31.5,d0:61.5,L0:48,n:4},MS={mp:0.1276,ms:0.0204,me:0.060};
 const WP=(0.0135+0.0077+0.003)*G;
 const HAMS={ok:{T0:6.5,kb:0.35,dmax:25},soft:{T0:3,kb:0.12,dmax:22}};
 const bandT=(L,L0,F2)=>{const l=L/L0;return l<=1?0:F2*(l-l**-2)/1.75};
@@ -164,11 +179,11 @@ function hammock(d,h){if(d<=0)return 0;const a=23;const L=Math.hypot(a,d);const 
 const reading=(s,F2)=>{const {Ra,rl,d0,L0}=GEO;const L=Math.hypot(Ra-rl,d0+s);return (bandT(L,L0,F2)*(d0+s)/L-WP)/G};
 const F2for=r=>(r*G+WP)/(reading(80,1)*G+WP);   // scale reading at 80 mm stroke = 40 mm gap
 function fall(Cd,h=10){const Mt=MS.mp+MS.ms,CdA=Cd*0.256**2+0.002;let v=0,x=0,t=0;const dt=1e-3,tr=[[0,0,0]];while(x<h){v+=(G-0.5*RHO*CdA*v*v/Mt)*dt;x+=v*dt;t+=dt;tr.push([t,x,v])}return {v,t,tr}}
-function sim(v0,F2tot,ham,T_end=1.1){
+function sim(v0,F2tot,ham,T_end=4){
  const {Ra,rl,d0,L0,n}=GEO,{mp,ms,me}=MS,F2=F2tot/4,dt=2e-6,every=100;
  const mpf=mp-me,dr=Ra-rl,Mt=mp+ms,CdA=2*Mt*G/(RHO*v0*v0),kg=3e5,cg=40,kh=4e4,eta=0.85,kr=400,rp=3,settle=0.08;
  let deq=0.1;for(let i=0;i<200;i++){const f=hammock(deq,ham)-rp;deq-=f/Math.max(1e-3,(hammock(deq+0.01,ham)-hammock(deq,ham))/0.01);deq=Math.max(deq,0.01)}
- let ys=0,yp=0,ye=deq/1000,vs=v0,vp=v0,ve=v0,t=0,gr=null,i=0;const R={F:0,s:0,d:0,deq,fr:[]};
+ let ys=0,yp=0,ye=deq/1000,vs=v0,vp=v0,ve=v0,t=0,gr=null,i=0,air=false,hm=0,lastL=0;const R={F:0,s:0,d:0,deq,fr:[],hits:[{t:0,F:0,h:0}]};
  while(t<settle+T_end){
   const s=(yp-ys)*1000,L=Math.hypot(dr,d0+s);let Tb=bandT(L,L0,F2)*n;if(vp-vs<0)Tb*=eta;
   const Fs=d0+s>0?Tb*(d0+s)/L:0,Fh=s<0?kh*(-s/1000):0,d=(ye-yp)*1000;let Fe=hammock(d,ham);if(Fe>0)Fe=Math.max(0,Fe+3*(ve-vp));
@@ -176,11 +191,21 @@ function sim(v0,F2tot,ham,T_end=1.1){
   let Fg=0;if(t>=settle){if(gr===null)gr=ys;const p=ys-gr;Fg=p>0?Math.max(0,kg*p+cg*vs):0}
   const as=(ms*G-Fg+Fs-Fh-ds)/ms,ap=(mpf*G-Fs+Fh+Fe-Fr-drag+ds+de)/mpf,ae=(me*G-Fe+Fr-de)/me;
   vs+=as*dt;vp+=ap*dt;ve+=ae*dt;ys+=vs*dt;yp+=vp*dt;ye+=ve*dt;t+=dt;i++;
-  if(t>=settle){if(Fe>R.F)R.F=Fe;if(s>R.s)R.s=s;if(d>R.d)R.d=d;if(i%every===0)R.fr.push([t-settle,-(ys-gr)*1000,s,d,Fe,vp])}
+  if(t>=settle){if(Fe>R.F)R.F=Fe;if(s>R.s)R.s=s;if(d>R.d)R.d=d;if(i%every===0)R.fr.push([t-settle,-(ys-gr)*1000,s,d,Fe,vp]);
+   const hh=-(ys-gr)*1000,tt=t-settle;if(!air&&hh>1){air=true;hm=0}
+   if(air){if(hh>hm)hm=hh;if(hh<=0){air=false;R.hits.push({t:tt,F:0,h:hm});lastL=tt}}
+   const H=R.hits[R.hits.length-1];if(Fe>H.F)H.F=Fe;
+   if(tt>0.3&&!air&&tt-lastL>0.3&&Math.abs(vs)<0.01&&Math.abs(vp-vs)<0.03&&Math.abs(ve-vp)<0.03)break}
  }return R}
+// Tilted landings: precomputed by analysis/tilt_landing.py (planar rigid-body model in the plane of a leg diagonal,
+// Cd 1.17, 3.5 kg band reading, belt fitted). Frame: [t, stool X, stool Z, stool phi, payload X, payload Z, payload phi,
+// egg side shift u, egg sag beyond rest, egg force total, egg side force, stroke, payload speed]; mm, rad, N, m/s.
+let TD=null;
+function buildTilt(k){const T=TD[k],f0=T.fr[0];const fr=T.fr.map(f=>[f[0]-f0[0],Math.max(0,f[2]-f0[2]),Math.max(0,f[11]),f[8],f[9],f[12],f]);
+ return {tilt:+k,T,fr,F:T.F,s:Math.max(...fr.map(f=>f[2])),d:0,deq:0,hits:[{t:0,F:T.F,h:0}],Tm:fr[fr.length-1][0]}}
 
 // ================= scenario state =================
-const st={Cd:1.17,r:3.5,ham:'ok'};let F=null,R=null,F2=F2for(3.5);
+const st={Cd:1.17,r:3.5,ham:'ok',tilt:0};let F=null,R=null,F2=F2for(3.5);
 const $=id=>document.getElementById(id);
 
 // ================= three.js scene =================
@@ -216,25 +241,28 @@ const MAT={
  hoop:new THREE.MeshStandardMaterial({color:0x7c4dbb,roughness:.45}),
  legs:new THREE.MeshStandardMaterial({color:0x7c4dbb,roughness:.45}),
  egg:new THREE.MeshPhysicalMaterial({color:0xf7e7d4,roughness:.42,clearcoat:.15}),
- band:new THREE.MeshStandardMaterial({color:0xc8553d,roughness:.7})};
+ band:new THREE.MeshStandardMaterial({color:0xc8553d,roughness:.7}),
+ belt:new THREE.MeshStandardMaterial({color:0x0f766e,roughness:.6})};
 const INFO={
  tiles:['Canopy tile','×4 · 37.5 g','Flat 128 mm ribbed tiles taped into a 256 mm square. This drag plate slows the fall from 14 to about 5.5 m/s. Printed flat, ribs up.'],
  hub:['Hub + mast','×1 · 7.7 g','Cross that carries the four tiles. The square mast plugs into the cradle apex. Printed cross-down.'],
- cradle:['Cradle (payload frame)','×1 · 14.5 g','Egg basket with windows, rim hooks for the hammock, bottom lugs for the sling bands, two arms up to the mast, and the shoulders the stool hangs on.'],
+ cradle:['Cradle (payload frame)','×1 · 15.9 g','Egg basket with windows, rim hooks for the hammock, two belt posts at the egg\'s waist, bottom lugs for the sling bands, two arms up to the mast, and the shoulders the stool hangs on.'],
  hoop:['Stool hoop','×1 · 6.2 g','Ring with four leg sockets and two twist-lock tabs that rest on the cradle shoulders. Stage 1: it stops dead on impact while the payload keeps going.'],
  legs:['Stool leg','×4 · 11.7 g','194 mm box tubes printed lying flat. They touch the ground first. The ridge near the top holds a sling band.'],
- egg:['Egg (payload)','≈ 60 g','Sits blunt end down on the rubber-band hammock (stage 2), held by two retention bands. It never touches hard plastic.'],
- band:['Rubber band','8 bands ≈ 9 g','4 sling bands (payload to legs) brake the 120 mm stroke. 2 hammock bands carry the egg. 2 retention bands keep it seated.']};
+ egg:['Egg (payload)','≈ 60 g','Sits blunt end down on the rubber-band hammock (stage 2), held by two retention bands and centred by the waist belt. It never touches hard plastic.'],
+ band:['Rubber band','8 bands ≈ 9 g','4 sling bands (payload to legs) brake the 120 mm stroke. 2 hammock bands carry the egg. 2 retention bands keep it seated.'],
+ belt:['Waist belt band','×1 · ≈ 1 g','One band looped round the egg\'s widest point and hooked over the two posts. In a tilted landing it holds the egg centred so it cannot swing into the basket rim.']};
 const EX={tiles:60,hub:35,cradle:0,egg:100,hoop:-50,legs:-50};
 const meshes={},pick=[];
 function addPart(id,geo,parent){const m=new THREE.Mesh(geo,MAT[id]);m.castShadow=id!=='tiles';m.receiveShadow=true;m.userData.id=id;const h=new THREE.Group();h.add(m);parent.add(h);meshes[id]=h;pick.push(m);return h}
 
 const bandG=new THREE.Group();root.add(bandG);const cyl=new THREE.CylinderGeometry(1.15,1.15,1,8);const UP=new THREE.Vector3(0,1,0);
-const tube=()=>{const m=new THREE.Mesh(cyl,MAT.band);m.castShadow=true;m.userData.id='band';bandG.add(m);pick.push(m);return m};
+const tube=(mat='band')=>{const m=new THREE.Mesh(cyl,MAT[mat]);m.castShadow=true;m.userData.id=mat;bandG.add(m);pick.push(m);return m};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function place(m,a,b){const d=b.clone().sub(a),L=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,Math.max(L,.01),1);m.quaternion.setFromUnitVectors(UP,d.normalize())}
 const A45=[45,135,225,315].map(a=>a*Math.PI/180);
-const sling=A45.map(tube),ham=[0,1].map(()=>[tube(),tube(),tube(),tube()]),ret=[0,1].map(()=>Array.from({length:8},tube));
+const sling=A45.map(()=>tube()),ham=[0,1].map(()=>[tube(),tube(),tube(),tube()]),ret=[0,1].map(()=>Array.from({length:8},()=>tube()));
+const NB=20,beltRing=Array.from({length:NB},()=>tube('belt')),beltEar=[0,1].map(()=>[tube('belt'),tube('belt')]);
 
 // dimensions
 const dimG=new THREE.Group();root.add(dimG);let dimsOn=true,run=false;
@@ -249,20 +277,31 @@ dim(V(150,-150,-176),V(150,-150,145.2),'321 mm',V(40,0,0));
 dim(V(-95,-95,19.5),V(-95,-95,139.5),'120 stroke',V(-44,0,0));
 dim(V(-43.8,-43.8,-176),V(43.8,43.8,-176),'Ø124 legs',V(0,0,-16));
 
-// pose: fz = device height above ground (mm), s = payload stroke (mm), egg = egg sag beyond rest (mm), E = explode 0..1
-const pose={fz:0,s:0,egg:0,E:0};
+// pose: fz = device height above ground (mm), s = payload stroke (mm), egg = egg sag beyond rest (mm), E = explode 0..1,
+// tf = a tilted-landing frame (stool and payload rotate in the plane of the leg diagonal) or null for the level model
+const pose={fz:0,s:0,egg:0,E:0,tf:null};
+const S2=Math.SQRT1_2,AX=V(-S2,S2,0),DG=V(S2,S2,0),CS=-45.6,CP=96.3;   // rotation axis, diagonal, body centres of mass (z, mm)
+function bodyPose(g,X,Zg,phi,cz){g.quaternion.setFromAxisAngle(AX,phi);const c=V(0,0,cz).applyQuaternion(g.quaternion);g.position.copy(DG).multiplyScalar(X).add(V(0,0,Zg+GROUND)).sub(c)}
+const W=(o,x,y,z)=>root.worldToLocal(o.localToWorld(V(x,y,z)));
 function applyPose(){
- const {fz,s,egg,E}=pose;fallG.position.z=fz;pay.position.z=-s;
+ const {fz,s,egg,E,tf}=pose;fallG.position.z=fz;
  for(const id in EX){const h=meshes[id];if(h)h.position.z=EX[id]*E}
- eggG.position.z=-egg;
- const pz=fz-s,stz=fz+EX.hoop*E,ez=pz+EX.egg*E-egg;
- A45.forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a);place(sling[i],V(31.7*c,31.7*n,-54+pz),V(62*c,62*n,7+stz))});
+ if(tf){bodyPose(stool,tf[1],tf[2],tf[3],CS);bodyPose(pay,tf[4],tf[5],tf[6],CP);eggG.position.copy(DG).multiplyScalar(tf[7]).setZ(-tf[8])}
+ else{stool.position.set(0,0,0);stool.quaternion.identity();pay.position.set(0,0,-s);pay.quaternion.identity();eggG.position.set(0,0,-egg)}
+ root.updateMatrixWorld(true);
+ const hz=EX.hoop*E,ux=eggG.position.x,uy=eggG.position.y,ez=eggG.position.z+EX.egg*E,eo=meshes.egg||eggG;
+ A45.forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a);place(sling[i],W(pay,31.7*c,31.7*n,-54),W(stool,62*c,62*n,7+hz))});
  const bottom=ez-27.9;
- [A45[0],A45[1]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),r=29.7,h=-27+pz,o=i*1.4,cz=Math.min(h+o,bottom-1+o);
-  place(ham[i][0],V(-r*c,-r*n,h-6),V(-r*c,-r*n,h+o));place(ham[i][1],V(-r*c,-r*n,h+o),V(0,0,cz));place(ham[i][2],V(0,0,cz),V(r*c,r*n,h+o));place(ham[i][3],V(r*c,r*n,h+o),V(r*c,r*n,h-6))});
- [A45[2],A45[3]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),base=-26+pz,top=29.9+2.5+ez+i*1.4,pts=[];
-  for(let k=0;k<=8;k++){const t=Math.PI*k/8,x=-30*Math.cos(t);pts.push(V(x*c,x*n,base+Math.sin(t)*(top-base)))}ret[i].forEach((m,k)=>place(m,pts[k],pts[k+1]))});
- dimG.visible=dimsOn&&E===0&&fz<1&&s===0&&!run;
+ [A45[0],A45[1]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),r=29.7,h=-27,o=i*1.4,cz=Math.min(h+o,bottom-1+o);
+  const p0=W(pay,-r*c,-r*n,h-6),p1=W(pay,-r*c,-r*n,h+o),pc=W(pay,ux,uy,cz),p2=W(pay,r*c,r*n,h+o),p3=W(pay,r*c,r*n,h-6);
+  place(ham[i][0],p0,p1);place(ham[i][1],p1,pc);place(ham[i][2],pc,p2);place(ham[i][3],p2,p3)});
+ [A45[2],A45[3]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),base=-26,top=29.9+2.5+ez+i*1.4,pts=[];
+  for(let k=0;k<=8;k++){const t=Math.PI*k/8,x=-30*Math.cos(t),w=Math.sin(t);pts.push(W(pay,x*c+ux*w,x*n+uy*w,base+w*(top-base)))}ret[i].forEach((m,k)=>place(m,pts[k],pts[k+1]))});
+ // waist belt: a loop round the egg's equator (z=1, r=23.4) with two ears hooked over the post tops at y=±34
+ const ring=[];for(let k=0;k<=NB;k++){const t=2*Math.PI*k/NB;ring.push(W(eo,23.4*Math.cos(t),23.4*Math.sin(t),1))}
+ beltRing.forEach((m,k)=>place(m,ring[k],ring[k+1]));
+ [1,-1].forEach((sg,i)=>{const a=W(eo,-7,sg*22.3,1),b=W(eo,7,sg*22.3,1),p=W(pay,0,sg*34.6,5.6);place(beltEar[i][0],a,p);place(beltEar[i][1],p,b)});
+ dimG.visible=dimsOn&&E===0&&fz<1&&s===0&&!run&&!tf;
 }
 
 // ================= camera =================
@@ -277,20 +316,29 @@ function setTele(v,s,Fv,Fpk){$('mv').textContent=v.toFixed(1);$('ms').textConten
  const [t,c]=status(Fpk);$('mst').textContent=t;$('mst').style.color=c}
 function badge(t,c){const b=$('badge');b.textContent=t;b.className='badge '+c}
 function verdict(){if(R.s>118)return['Payload bottoms out','b-bad'];if(R.d>HAMS[st.ham].dmax)return[`Hammock bottoms out · ${R.F.toFixed(0)} N`,'b-bad'];
- const [t]=status(R.F);return t==='Intact'?[`Egg survives · peak ${R.F.toFixed(0)} N`,'b-ok']:[`${t} · peak ${R.F.toFixed(0)} N`,'b-bad']}
+ const [t]=status(R.F),tl=R.tilt?` at ${R.tilt}° tilt`:'';return t==='Intact'?[`Egg survives${tl} · peak ${R.F.toFixed(0)} N`,'b-ok']:[`${t}${tl} · peak ${R.F.toFixed(0)} N`,'b-bad']}
 function idleTele(){setTele(0,0,0,0);$('mst').textContent='—';$('mst').style.color='var(--mute)';const [t,c]=verdict();badge('Predicted: '+t,c)}
 const cv=$('chart'),cx=cv.getContext('2d');
 function drawChart(tNow){if(!R)return;const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio);cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
- const Tm=0.25,Fm=Math.min(160,Math.max(40,Math.ceil(R.F/10)*10+5)),X=t=>30+(w-38)*t/Tm,Y=f=>h-12-(h-26)*Math.min(f,Fm)/Fm;
+ const Tm=R.Tm||0.25,Hm=Math.max(5,...R.fr.map(f=>f[1])),Fm=Math.min(160,Math.max(40,Math.ceil(R.F/10)*10+5)),X=t=>30+(w-38)*t/Tm,Y=f=>h-12-(h-26)*Math.min(f,Fm)/Fm;
  cx.fillStyle='rgba(220,38,38,.08)';cx.fillRect(30,Y(50),w-38,Y(30)-Y(50));cx.strokeStyle='rgba(220,38,38,.6)';cx.setLineDash([4,3]);cx.beginPath();cx.moveTo(30,Y(30));cx.lineTo(w-8,Y(30));cx.stroke();cx.setLineDash([]);
- cx.fillStyle='#64748b';cx.font='10px Inter,sans-serif';cx.fillText('30 N',2,Y(30)+3);cx.fillText('0',18,Y(0)+3);cx.fillText('Egg force, first 0.25 s after touchdown',34,11);
+ cx.fillStyle='#64748b';cx.font='10px Inter,sans-serif';cx.fillText('30 N',2,Y(30)+3);cx.fillText('0',18,Y(0)+3);cx.fillText(`Egg force (orange) · lander height (grey) · ${Tm.toFixed(2)} s after touchdown`,34,11);
  cx.strokeStyle='#cbd5e1';cx.beginPath();cx.moveTo(30,Y(0));cx.lineTo(w-8,Y(0));cx.stroke();
- const lim=tNow<0?Tm:Math.min(tNow,Tm);cx.strokeStyle='#ea580c';cx.lineWidth=2;cx.beginPath();let first=true;
+ const lim=tNow<0?Tm:Math.min(tNow,Tm),YH=v=>h-12-(h-26)*Math.max(0,v)/Hm;cx.strokeStyle='#94a3b8';cx.lineWidth=1.5;cx.beginPath();let fh=true;
+ for(const f of R.fr){if(f[0]>lim)break;const x=X(f[0]),y=YH(f[1]);fh?cx.moveTo(x,y):cx.lineTo(x,y);fh=false}cx.stroke();
+ cx.strokeStyle='#ea580c';cx.lineWidth=2;cx.beginPath();let first=true;
  for(const f of R.fr){if(f[0]>lim)break;const x=X(f[0]),y=Y(f[4]);first?cx.moveTo(x,y):cx.lineTo(x,y);first=false}cx.stroke();cx.lineWidth=1;
  if(tNow>=0&&tNow<=Tm){cx.strokeStyle='rgba(15,23,42,.35)';cx.beginPath();cx.moveTo(X(tNow),14);cx.lineTo(X(tNow),Y(0));cx.stroke()}}
 
-function recompute(){F=fall(st.Cd);F2=F2for(st.r);R=sim(F.v,F2,HAMS[st.ham]);
-  $('chipv').textContent=`10 m drop · ${F.v.toFixed(1)} m/s landing`;idleTele();drawChart(-1);updatePull()}
+function hitsList(){
+ if(R.tilt){const T=R.T;$('hits').innerHTML=`<li data-i="0"><span>One leg lands first (${R.tilt}° tilt) · 0.00 s</span><span>egg peak ${T.F.toFixed(0)} N</span></li>`+
+  `<li><span>Side load ${T.lat.toFixed(0)} N · egg shifts ${T.u.toFixed(0)} mm · basket rim 0 N</span><span>${T.hoop?'hoop hits arm '+T.hoop+' N':''}</span></li>`+
+  `<li class="w"><span>Then it hops and tumbles; 2nd contact not modelled</span><span>model ends ${R.Tm.toFixed(2)} s</span></li>`;return}
+ const H=R.hits;$('hits').innerHTML=H.map((x,i)=>`<li data-i="${i}"><span>${i?'Rebound '+i+' · '+x.h.toFixed(0)+' mm up · lands':'Touchdown ·'} ${x.t.toFixed(2)} s</span><span>egg peak ${x.F.toFixed(0)} N</span></li>`).join('')+(H.length<2?'<li><span>No rebound: it stays down after the first hit</span></li>':'')}
+function markHit(k){document.querySelectorAll('#hits li').forEach(l=>l.classList.toggle('on',l.dataset.i!==undefined&&+l.dataset.i===k-1))}
+function recompute(){F=fall(st.Cd);F2=F2for(st.r);
+  if(st.tilt&&TD)R=buildTilt(st.tilt);else{R=sim(F.v,F2,HAMS[st.ham]);R.Tm=Math.min(R.fr[R.fr.length-1][0],Math.max(0.25,R.hits[R.hits.length-1].t+0.15))}
+  hitsList();$('chipv').textContent=`10 m drop · ${F.v.toFixed(1)} m/s landing`;idleTele();drawChart(-1);updatePull()}
 
 // ================= controls =================
 $('ex').oninput=e=>{stop();pose.E=e.target.value/100;pose.s=0;$('pull').value=0;$('exv').textContent=e.target.value+' %';applyPose();updatePull()};
@@ -298,21 +346,26 @@ $('wire').onclick=()=>{const on=!$('wire').classList.contains('on');$('wire').cl
 $('dims').onclick=()=>{dimsOn=!dimsOn;$('dims').classList.toggle('on',dimsOn);applyPose()};
 $('hud').onclick=()=>$('panel').classList.toggle('hide');
 if(matchMedia('(max-width:760px)').matches)$('panel').classList.add('hide');
-function reset(){stop();pose.fz=0;pose.s=0;pose.egg=0;$('pull').value=0;applyPose()}
+function reset(){stop();pose.fz=0;pose.s=0;pose.egg=0;pose.tf=null;$('pull').value=0;applyPose()}
 let rt=0;const later=()=>{reset();clearTimeout(rt);rt=setTimeout(recompute,120)};
 $('cd').oninput=e=>{st.Cd=+e.target.value;$('cdv').textContent=st.Cd.toFixed(2);stop();later()};
 $('bs').oninput=e=>{st.r=+e.target.value;$('bsv').textContent=st.r.toFixed(1)+' kg';stop();later()};
 $('ham').onchange=e=>{st.ham=e.target.value;reset();recompute()};
-$('pull').oninput=e=>{stop();pose.s=+e.target.value;pose.E=0;$('ex').value=0;$('exv').textContent='0 %';pose.egg=0;applyPose();updatePull()};
+$('tilt').onchange=e=>{st.tilt=+e.target.value;const t=st.tilt>0;
+ if(t){$('cd').value=1.17;st.Cd=1.17;$('cdv').textContent='1.17';$('bs').value=3.5;st.r=3.5;$('bsv').textContent='3.5 kg';$('ham').value='ok';st.ham='ok'}
+ ['cd','bs','ham'].forEach(id=>$(id).disabled=t);
+ $('tiltnote').textContent=t?`Tilted run, precomputed with the 2-D model at Cd 1.17, 3.5 kg bands and the hammock as designed (sliders locked). It covers the first 0.12 s, which holds the egg's peak load.`:'Level landing: the live model below reacts to every slider.';
+ reset();recompute()};
+$('pull').oninput=e=>{stop();pose.s=+e.target.value;pose.E=0;$('ex').value=0;$('exv').textContent='0 %';pose.egg=0;pose.tf=null;applyPose();updatePull()};
 function updatePull(){const s=pose.s,kg=s<=0?0:Math.max(0,reading(s,F2)),gap=120-s;$('pullv').textContent=s+' mm';$('kg').textContent=kg.toFixed(2)+' kg';
  const ok=st.r>=3.2&&st.r<=3.9;$('pullnote').textContent=`Gap hub-to-hoop: ${gap} mm. `+(Math.abs(gap-40)<=2?(ok?'At the 40 mm gap: inside the 3.2–3.9 kg window. PASS.':'At the 40 mm gap: outside the 3.2–3.9 kg window. Change bands.'):'Push down to a 40 mm gap to compare with the 3.2–3.9 kg window.');
  if(!run)$('ms').textContent=Math.round(Math.max(0,s))}
-$('bom').innerHTML=[['4× Canopy tiles (128 mm)','37.5 g'],['1× Cradle + egg basket','14.5 g'],['4× Stool legs (194 mm)','11.7 g'],['1× Hub + mast','7.7 g'],['1× Stool hoop','6.2 g']].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')+`<li class="m"><span>8× rubber bands + tape</span><span>≈ 10 g</span></li>`;
+$('bom').innerHTML=[['4× Canopy tiles (128 mm)','37.5 g'],['1× Cradle + basket + belt posts','15.9 g'],['4× Stool legs (194 mm)','11.7 g'],['1× Hub + mast','7.7 g'],['1× Stool hoop','6.2 g']].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')+`<li class="m"><span>9× rubber bands (incl. belt) + tape</span><span>≈ 11 g</span></li>`;
 
 // ================= drop playback =================
 let phase=0,clk=0,simT=0;const VIEW_H=650;
-function stop(){if(!run)return;run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;applyPose();idleTele();drawChart(-1)}
-$('drop').onclick=()=>{if(!R)return;pose.E=0;pose.s=0;pose.egg=0;$('ex').value=0;$('exv').textContent='0 %';$('pull').value=0;updatePull();run=true;phase=0;clk=0;simT=0;camT=[V(0,300,950),V(0,280,0)]};
+function stop(){if(!run)return;run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;pose.tf=null;applyPose();idleTele();drawChart(-1)}
+$('drop').onclick=()=>{if(!R)return;pose.E=0;pose.s=0;pose.egg=0;pose.tf=null;$('ex').value=0;$('exv').textContent='0 %';$('pull').value=0;updatePull();run=true;phase=0;clk=0;simT=0;camT=[V(0,300,950),V(0,280,0)]};
 function frameAt(t){const fr=R.fr;let lo=0,hi=fr.length-1;if(t<=fr[0][0])return fr[0];while(hi-lo>1){const m=(lo+hi)>>1;fr[m][0]<t?lo=m:hi=m}return fr[lo]}
 let pk=0;
 function stepDrop(dt){
@@ -320,17 +373,21 @@ function stepDrop(dt){
  if(phase===0){
   let lo=0;while(lo<F.tr.length-1&&F.tr[lo][1]<10-VIEW_H/1000)lo++;const tv=F.tr[lo][0],fast=1.4;
   const tr=clk<fast?tv*clk/fast:tv+(clk-fast)*sp;const i=Math.min(F.tr.length-1,Math.round(tr/1e-3));const [t,x,v]=F.tr[i];
-  pose.fz=Math.max(0,(10-x)*1000);pose.s=0;pose.egg=0;setTele(v,0,0,0);$('mst').textContent='—';$('mst').style.color='var(--mute)';
-  badge(`Falling · ${t.toFixed(2)} s · ${Math.max(0,10-x).toFixed(1)} m to go`,'b-run');
+  pose.fz=Math.max(0,(10-x)*1000);pose.s=0;pose.egg=0;pose.tf=R.tilt?R.fr[0][6]:null;setTele(v,0,0,0);$('mst').textContent='—';$('mst').style.color='var(--mute)';
+  badge(`Falling${R.tilt?' '+R.tilt+'° tilted':''} · ${t.toFixed(2)} s · ${Math.max(0,10-x).toFixed(1)} m to go`,'b-run');
   $('slow').style.display=clk>=fast&&sp<1?'block':'none';$('slow').textContent=`Slow motion 1/${Math.round(1/sp)}×`;drawChart(0);
   if(i>=F.tr.length-1){phase=1;clk=0;pk=0}
  }else{
   simT=clk*sp;const end=R.fr[R.fr.length-1][0];
-  if(simT>=end){run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;applyPose();
-   setTele(0,0,0,R.F);const [t,c]=verdict();badge(t,c);drawChart(-1);camT=[V(0,240,1000),V(0,170,0)];return}
-  const f=frameAt(simT);pk=Math.max(pk,f[4]);pose.fz=Math.max(0,f[1]);pose.s=f[2];pose.egg=Math.max(-3,f[3]-R.deq);
-  setTele(Math.abs(f[5]),f[2],f[4],pk);
-  badge(simT<0.1?'Bands braking the payload':pose.fz>3?`Bounce · ${(pose.fz/10).toFixed(0)} cm up`:simT<0.3?'Rebound':'Second landing','b-run');drawChart(simT);
+  if(simT>=end){run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;pose.tf=null;applyPose();
+   setTele(0,0,0,R.F);markHit(R.tilt?1:0);const [t,c]=verdict();badge(t,c);drawChart(-1);camT=[V(0,240,1000),V(0,170,0)];return}
+  const f=frameAt(simT);pk=Math.max(pk,f[4]);
+  if(R.tilt){pose.tf=f[6];pose.fz=0;pose.s=f[2];setTele(Math.abs(f[5]),f[2],f[4],pk);markHit(1);
+   badge(simT<0.035?'One leg lands first · bands braking':'Hopping and tipping (2-D model)','b-run')}
+  else{pose.tf=null;pose.fz=Math.max(0,f[1]);pose.s=f[2];pose.egg=Math.max(-3,f[3]-R.deq);
+   setTele(Math.abs(f[5]),f[2],f[4],pk);const k=R.hits.filter(x=>x.t<=simT).length;markHit(k);
+   badge(pose.fz>3?`Rebound ${k} · ${(pose.fz/10).toFixed(1)} cm up`:k===1&&simT<0.1?'Bands braking the payload':k>1?`Landing ${k}`:'Settling','b-run')}
+  drawChart(simT);
  }
  applyPose();
 }
@@ -346,9 +403,11 @@ ren.domElement.addEventListener('pointermove',e=>{if(e.buttons){tip.style.displa
 ren.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
 
 // ================= load & loop =================
-fetch('models.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([J('models.json'),J('tilt.json')]).then(([D,T])=>{TD=T;
  for(const id of ['tiles','hub','cradle','egg','hoop','legs']){const d=D[id],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.v,3));g.setIndex(d.f);
   const g2=g.toNonIndexed();g2.computeVertexNormals();addPart(id,g2,id==='egg'?eggG:(id==='hoop'||id==='legs')?stool:pay)}
+ $('tilttab').innerHTML+=['0','5','10','20'].map(k=>{const x=T[k],c=status(x.F)[1];return `<tr><td>${k}°</td><td style="color:${c}">${x.F.toFixed(0)} N</td><td>${x.lat.toFixed(0)} N</td><td>${x.u.toFixed(0)} mm</td></tr>`}).join('');
  $('load').remove();recompute();applyPose();
 }).catch(()=>{$('load').textContent='Could not load the model.'});
 new ResizeObserver(()=>drawChart(run&&phase===1?simT:-1)).observe(cv);
