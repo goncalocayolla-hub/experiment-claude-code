@@ -4,230 +4,360 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Egg drop lander 3D model</title>
-<meta name="claude:search" content="Interactive 3D model of a 3D-printed egg drop lander: a flat square drag canopy on a mast, an egg basket hanging on rubber bands inside a four-legged stool. Rotate, zoom, explode the parts and play the landing stroke. Below the viewer, a fall-attitude analysis shows why it falls canopy-up and how release tilt affects landing.">
+<meta name="claude:search" content="Full-screen interactive 3D CAD viewer and physics simulator of a 3D-printed egg drop lander: drag canopy, egg basket on rubber-band suspension inside a four-legged stool. Orbit 360 degrees, explode the parts, show dimensions or wireframe, pull-test the suspension against a kitchen-scale reading, and run a live 10 m concrete drop simulation with egg force telemetry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#56606b,#a3adb8);--line:light-dark(#dfe4e9,#2a323b);--panel:light-dark(#f3f5f7,#171d23);--hi:#ffd84a;--stage:light-dark(#e9edf1,#1a2028)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--ink:#0f172a;--mute:#64748b;--card:rgba(255,255,255,.86);--line:rgba(148,163,184,.35);--acc:#f97316;--ok:#059669;--warn:#d97706;--bad:#dc2626}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-header,section{max-width:1240px;margin:0 auto;padding:20px 16px}
-h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
-h2{font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin:0 0 10px;font-weight:800}
-h3{font-size:18px;margin:22px 0 8px}
-p{max-width:70ch;margin:0 0 12px}
-.sub{color:var(--mute);margin:0}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1240px;margin:0 auto;padding:0 16px}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
-#stage{position:relative;height:min(68vh,640px);min-height:380px;background:var(--stage);border-radius:10px;overflow:hidden;touch-action:none}
-#stage canvas{display:block;width:100%;height:100%}
-#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;display:none;white-space:nowrap}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
-#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
-aside{background:var(--panel);border-radius:10px;padding:14px 16px;align-self:start}
-aside h3{margin:6px 0 8px;font-size:15px}
-.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-button{font:600 14px Manrope,system-ui,sans-serif;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;padding:0 10px}
-button:hover{border-color:var(--ink)}
-button:focus-visible,input:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
-button.on{background:var(--ink);color:var(--bg)}
-label.row{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}
-input[type=range]{width:100%;height:32px;accent-color:#101418}
-:root[data-theme=dark] input[type=range]{accent-color:#ffd84a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:#ffd84a}}
-.parts{list-style:none;margin:0;padding:0;font-size:14px}
-.parts li{display:flex;align-items:center;gap:8px;min-height:36px;border-top:1px solid var(--line)}
-.parts input{width:18px;height:18px}
-.sw{width:14px;height:14px;border-radius:3px;flex:none}
-.parts .g{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
-.tot{font-weight:700;border-top:2px solid var(--ink)!important}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
-.fig{background:var(--panel);border-radius:10px;padding:12px 14px}
-.fig b{display:block;font-size:30px;line-height:1.1}
-.fig.k{background:var(--hi);color:#101418}
-.fig span{font-size:14px}
-.bars{display:grid;gap:6px;margin:10px 0 6px}
-.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}
-.bar i{display:block;height:18px;border-radius:3px;background:#3a8f5f}
-.bar i.w{background:#e0a21b}.bar i.r{background:#c8402f}
-.bar em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
-@media(max-width:520px){.bar{grid-template-columns:108px minmax(0,1fr) 46px;font-size:13px}}
-.note{font-size:13px;color:var(--mute)}
-img.plot{width:100%;max-width:820px;border-radius:8px;background:#fff;margin:8px 0}
-ol li,ul li{margin-bottom:6px;max-width:70ch}
-footer{max-width:1240px;margin:0 auto;padding:10px 16px 40px;font-size:13px;color:var(--mute)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{margin:0;height:100%;overflow:hidden;background:#e6e9ee;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+#c{position:fixed;inset:0}#c canvas{display:block;width:100%;height:100%;touch-action:none}
+.card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+header{position:fixed;top:12px;left:12px;padding:10px 14px;max-width:calc(100vw - 24px)}
+header h1{font-size:16px;margin:0;font-weight:800;display:flex;align-items:center;gap:8px}
+header h1 i{width:9px;height:9px;border-radius:50%;background:var(--acc);display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:7px;background:#f1f5f9;border:1px solid #e2e8f0}
+.chip.o{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#c2410c;font-weight:600}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+aside{position:fixed;top:12px;right:12px;width:320px;max-height:calc(100vh - 24px);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+aside::-webkit-scrollbar{display:none}
+h2{font-size:12px;font-weight:700;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
+.grid{display:grid;gap:6px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+button,select{font:600 13px Inter,system-ui,sans-serif;min-height:38px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;color:#334155;cursor:pointer}
+button:hover{background:#e2e8f0}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.t.on{background:rgba(249,115,22,.14);color:#c2410c;border-color:rgba(249,115,22,.35)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.link{background:none;border:0;min-height:0;color:var(--mute);font-size:12px;padding:0}
+.link:hover{background:none}.link.on{color:#c2410c;background:none}
+#drop{background:linear-gradient(90deg,#f97316,#ea580c);color:#fff;border:0;min-height:46px;font-size:14px;width:100%;box-shadow:0 6px 16px rgba(249,115,22,.3)}
+#drop:hover{filter:brightness(.95)}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;margin-bottom:2px}
+.row span:last-child{font-family:"JetBrains Mono",monospace;color:#c2410c;font-size:12px}
+.small{font-size:12px;color:var(--mute);margin:2px 0 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:24px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgba(15,23,42,.16)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:rgba(15,23,42,.16)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.box{background:rgba(248,250,252,.9);border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:12px}
+.box ul{list-style:none;margin:0;padding:0}
+.box li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.box li.m{color:var(--mute);border-top:1px solid #e2e8f0;margin-top:3px;padding-top:4px}
+.box b{font-weight:700}
+.scale{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#0f172a;color:#fff}
+.scale b{font-family:"JetBrains Mono",monospace;font-size:20px}
+.scale span{font-size:12px;color:#cbd5e1}
+#tele{position:fixed;left:12px;bottom:12px;width:min(440px,calc(100vw - 24px));padding:12px}
+.badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid}
+.b-ok{background:rgba(5,150,105,.12);color:#047857;border-color:rgba(5,150,105,.3)}
+.b-run{background:rgba(245,158,11,.15);color:#92400e;border-color:rgba(245,158,11,.35)}
+.b-bad{background:rgba(220,38,38,.12);color:#b91c1c;border-color:rgba(220,38,38,.3)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px}
+.metrics div{background:rgba(248,250,252,.9);border:1px solid #e2e8f0;border-radius:10px;padding:6px 4px}
+.metrics small{display:block;font-size:10px;color:var(--mute);font-weight:600}
+.metrics b{display:block;font-family:"JetBrains Mono",monospace;font-size:15px;margin-top:1px}
+.metrics em{display:block;font-style:normal;font-size:10px;color:var(--mute)}
+#chart{width:100%;height:92px;display:block;margin-top:8px;border-radius:8px;background:rgba(248,250,252,.9);border:1px solid #e2e8f0}
+#tip{position:fixed;pointer-events:none;max-width:260px;background:rgba(15,23,42,.92);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;display:none;z-index:5}
+#tip b{color:#fdba74}#tip p{margin:4px 0 0;color:#cbd5e1}
+#tip .q{float:right;font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.12);border-radius:5px;padding:0 5px;margin-left:8px}
+#hud{display:none;position:fixed;top:12px;right:12px;z-index:6;background:var(--ink);color:#fff;border:0;padding:0 14px}
+#slow{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font:800 13px Inter,sans-serif;color:#c2410c;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:99px;display:none;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+@media(max-width:760px){
+ #hud{display:block}
+ aside{top:60px;width:calc(100vw - 24px);max-height:calc(100vh - 330px)}
+ aside.hide{display:none}
+ header{padding:8px 10px;max-width:calc(100vw - 120px)}header .hint{display:none}
+ .metrics b{font-size:13px}#chart{height:70px}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>Egg drop lander, in 3D</h1>
-<p class="sub">Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan. Tap a part to name it.</p>
+<div id="c"></div>
+<div id="load">Loading model…</div>
+<div id="slow"></div>
+
+<header class="card">
+  <h1><i></i>Egg drop lander <span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">3D CAD</span></h1>
+  <div class="chips mono"><span class="chip o">≈ 88 g PLA + bands</span><span class="chip" id="chipv">10 m drop · 5.5 m/s landing</span></div>
+  <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom · hover a part</div>
 </header>
 
-<div class="app">
-  <div id="stage"><div id="load">Loading model…</div><div id="tip"></div><div id="hint">Units: mm · ground grid 50 mm</div></div>
-  <aside>
-    <h3>View</h3>
-    <div class="views">
-      <button data-v="iso" class="on">3D</button><button data-v="front">Front</button><button data-v="side">Side</button>
+<button id="hud">Controls</button>
+<aside class="card hide-m" id="panel">
+  <div>
+    <h2><span>Camera</span><button class="link" id="spin">Auto-spin: off</button></h2>
+    <div class="grid g3" id="views">
+      <button data-v="iso" class="on">Iso</button><button data-v="front">Front</button><button data-v="side">Side</button>
       <button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="egg">Egg</button>
     </div>
-    <label class="row" for="explode"><span>Exploded view</span><span id="ev">0 %</span></label>
-    <input id="explode" type="range" min="0" max="100" value="0">
-    <label class="row" for="stroke"><span>Landing stroke</span><span id="sv">0 mm</span></label>
-    <input id="stroke" type="range" min="0" max="120" value="0">
-    <button id="play" style="width:100%;margin-top:6px">Play the landing</button>
-    <h3 style="margin-top:16px">Parts (printed PLA)</h3>
-    <ul class="parts" id="parts"></ul>
-  </aside>
-</div>
+  </div>
+  <hr>
+  <div>
+    <div class="row"><label for="ex">Exploded assembly</label><span id="exv">0 %</span></div>
+    <input id="ex" type="range" min="0" max="100" value="0">
+    <div class="grid g2" style="margin-top:6px"><button class="t" id="wire">Wireframe</button><button class="t on" id="dims">Dimensions</button></div>
+  </div>
+  <hr>
+  <div>
+    <h2><span>10 m drop simulation</span></h2>
+    <button id="drop">Simulate 10 m concrete drop</button>
+    <div class="grid g2" style="margin-top:8px">
+      <select id="speed" aria-label="Playback speed"><option value="0.05">Slow-mo 1/20×</option><option value="0.2">Slow-mo 1/5×</option><option value="1">Real time</option></select>
+      <select id="ham" aria-label="Hammock"><option value="ok">Hammock: as designed</option><option value="soft">Hammock: too loose</option></select>
+    </div>
+    <div style="margin-top:10px">
+      <div class="row"><label for="cd">Canopy drag (Cd)</label><span id="cdv">1.17</span></div>
+      <input id="cd" type="range" min="0.80" max="1.20" step="0.01" value="1.17">
+      <p class="small">1.17 is a flat square plate. Lower it to test a weaker canopy.</p>
+    </div>
+    <div style="margin-top:8px">
+      <div class="row"><label for="bs">Sling bands (scale test A)</label><span id="bsv">3.5 kg</span></div>
+      <input id="bs" type="range" min="2.4" max="4.8" step="0.1" value="3.5">
+      <p class="small">Kitchen-scale reading at a 40 mm gap. The design window is 3.2–3.9 kg.</p>
+    </div>
+  </div>
+  <hr>
+  <div>
+    <h2><span>Suspension pull test</span></h2>
+    <div class="row"><label for="pull">Push the hub down</label><span id="pullv">0 mm</span></div>
+    <input id="pull" type="range" min="0" max="118" value="0">
+    <div class="scale"><span>Kitchen scale reads</span><b id="kg">0.00 kg</b></div>
+    <p class="small" id="pullnote">Gap hub-to-hoop: 120 mm. Push down to a 40 mm gap to compare with the 3.2–3.9 kg window.</p>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>Printable BOM (77.6 g)</b><b style="color:#c2410c">No supports</b></div>
+    <ul class="mono" id="bom"></ul>
+  </div>
+  <div class="box">
+    <b>Falls canopy-up?</b> Yes. The canopy is 105 mm above the centre of mass, so it weathervanes upright. It swings slowly, though, so let go of it level: the tilt you release it with is roughly the tilt it lands with.
+  </div>
+</aside>
 
-<section>
-<h2>Will it fall canopy-up? Yes. It always swings back upright, but slowly, so let go of it level.</h2>
-<p>The lander works like a shuttlecock. Nearly all of its drag is on the flat canopy at the top, and nearly all of its weight (egg, basket, stool) hangs low. Air pushes up on the canopy, gravity pulls on the centre of mass, and whenever it tilts those two forces make a turning moment that swings it back to canopy-up. Upright is the only resting position. Tilted or sideways is not.</p>
-<div class="figs">
-  <div class="fig k"><b>105 mm</b><span>canopy above the centre of mass (egg in)</span></div>
-  <div class="fig"><b>1.1 s</b><span>per swing back and forth, so only about 2 swings in the 2.2 s fall</span></div>
-  <div class="fig"><b>70°</b><span>tilt at which the canopy would touch the ground before a leg</span></div>
-  <div class="fig"><b>≤ 15°</b><span>tilt at touchdown that I treat as safe for the egg</span></div>
+<div id="tele" class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0"><span>Impact telemetry (model)</span></h2><span id="badge" class="badge b-ok">Ready for drop</span></div>
+  <div class="metrics">
+    <div><small>Speed</small><b id="mv">0.0</b><em>m/s</em></div>
+    <div><small>Stroke</small><b id="ms">0</b><em>of 120 mm</em></div>
+    <div><small>Egg force</small><b id="mf">0.0</b><em id="mfg">N</em></div>
+    <div><small>Egg status</small><b id="mst" style="color:var(--mute)">—</b><em>crack ≈ 30–50 N</em></div>
+  </div>
+  <canvas id="chart"></canvas>
 </div>
-<h3>Simulated tilt in the last 3 m of the fall, by how it is released</h3>
-<div class="bars" id="bars"></div>
-<p class="note">Green ≤ 15°, amber 15–30°, red above 30°. Planar rigid-body model with flat-plate aerodynamics (analysis/attitude_stability.py), using the real part masses and shapes.</p>
-<img class="plot" src="plot_attitude.png" alt="Line chart of tilt versus distance fallen for releases up to 45 degrees and small flicks. Every curve swings about zero and shrinks only slowly over 10 m.">
-<h3>What this means, honestly</h3>
-<ul>
-<li><b>It can't settle upside down or sideways.</b> Upright is the only stable position. But if you let go of it sideways (90°), it flips over once in the first 3 m and lands 50–70° tilted. That drop would fail, which is why the release matters.</li>
-<li><b>The swing barely dies out before landing.</b> A flat plate gives little damping, and the fall only lasts about two swings, so the tilt you release it with is roughly the swing it lands with. That's also why real round parachutes sway.</li>
-<li><b>So the release is part of the design.</b> Hold it by two opposite canopy edges, canopy level, wait until it hangs still, and open both hands at once. That gives less than 5–10° of tilt and almost no spin, and the simulation then lands it within about 10°.</li>
-<li><b>Wind is the main remaining risk.</b> A gust tilts it like a bad release. Drop on a calm day.</li>
-<li><b>Prove it before it counts.</b> Do the 10 m test drops with a hard-boiled egg and watch how it lands. If it lands visibly tilted, that's the thing to fix.</li>
-</ul>
-</section>
-<footer>All parts print without supports. Colours are for the view only; print in any PLA colour. Model in cad/egg_lander.scad.</footer>
+<div id="tip"></div>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script>
 {
-// ---------- data ----------
-const PARTS=[
- {id:'tiles',name:'Canopy tiles ×4',g:37.5,c:0x2f9e6f,op:0.62,grp:'pay',ex:[0,0,60]},
- {id:'hub',name:'Hub + mast',g:7.7,c:0x4c8bd6,grp:'pay',ex:[0,0,35]},
- {id:'cradle',name:'Cradle (egg basket)',g:14.5,c:0xe8833a,grp:'pay',ex:[0,0,0]},
- {id:'hoop',name:'Stool hoop',g:6.2,c:0x8e5bb5,grp:'stool',ex:[0,0,-50]},
- {id:'legs',name:'Stool legs ×4',g:11.7,c:0x8e5bb5,grp:'stool',ex:[0,0,-50]},
- {id:'egg',name:'Egg (not counted)',g:null,c:0xf6f1e6,grp:'pay',ex:[0,0,100]},
- {id:'bands',name:'Rubber bands + tape',g:10,c:0xc0392b,grp:'',ex:[0,0,0]}];
-const CASES=[["Released level, still",5,4.7],["Released 10° tilted",10,9.3],["Released 20° tilted",20,18.3],["Released 30° tilted",30,26.7],["Released 45° tilted",45,38.1],["Released sideways (90°)",90,68.6],["Level, small flick",0.5,12.3],["Level, wrist flick",1,24.1]];
+// ================= physics (port of analysis/drop_model.py; cross-checked against Python to 0.1 N) =================
+const G=9.81,RHO=1.2,GEO={Ra:62,rl:31.5,d0:61.5,L0:48,n:4},MS={mp:0.1262,ms:0.0204,me:0.060};
+const WP=(0.0135+0.0077+0.003)*G;
+const HAMS={ok:{T0:6.5,kb:0.35,dmax:25},soft:{T0:3,kb:0.12,dmax:22}};
+const bandT=(L,L0,F2)=>{const l=L/L0;return l<=1?0:F2*(l-l**-2)/1.75};
+function hammock(d,h){if(d<=0)return 0;const a=23;const L=Math.hypot(a,d);const T=h.T0+h.kb*2*(L-a);let F=4*T*d/L;if(d>h.dmax)F+=1.5e5*(d-h.dmax)/1000;return F}
+const reading=(s,F2)=>{const {Ra,rl,d0,L0}=GEO;const L=Math.hypot(Ra-rl,d0+s);return (bandT(L,L0,F2)*(d0+s)/L-WP)/G};
+const F2for=r=>(r*G+WP)/(reading(80,1)*G+WP);   // scale reading at 80 mm stroke = 40 mm gap
+function fall(Cd,h=10){const Mt=MS.mp+MS.ms,CdA=Cd*0.256**2+0.002;let v=0,x=0,t=0;const dt=1e-3,tr=[[0,0,0]];while(x<h){v+=(G-0.5*RHO*CdA*v*v/Mt)*dt;x+=v*dt;t+=dt;tr.push([t,x,v])}return {v,t,tr}}
+function sim(v0,F2tot,ham,T_end=1.1){
+ const {Ra,rl,d0,L0,n}=GEO,{mp,ms,me}=MS,F2=F2tot/4,dt=2e-6,every=100;
+ const mpf=mp-me,dr=Ra-rl,Mt=mp+ms,CdA=2*Mt*G/(RHO*v0*v0),kg=3e5,cg=40,kh=4e4,eta=0.85,kr=400,rp=3,settle=0.08;
+ let deq=0.1;for(let i=0;i<200;i++){const f=hammock(deq,ham)-rp;deq-=f/Math.max(1e-3,(hammock(deq+0.01,ham)-hammock(deq,ham))/0.01);deq=Math.max(deq,0.01)}
+ let ys=0,yp=0,ye=deq/1000,vs=v0,vp=v0,ve=v0,t=0,gr=null,i=0;const R={F:0,s:0,d:0,deq,fr:[]};
+ while(t<settle+T_end){
+  const s=(yp-ys)*1000,L=Math.hypot(dr,d0+s);let Tb=bandT(L,L0,F2)*n;if(vp-vs<0)Tb*=eta;
+  const Fs=d0+s>0?Tb*(d0+s)/L:0,Fh=s<0?kh*(-s/1000):0,d=(ye-yp)*1000;let Fe=hammock(d,ham);if(Fe>0)Fe=Math.max(0,Fe+3*(ve-vp));
+  const Fr=Math.max(0,rp-kr*(ye-yp-deq/1000)),drag=0.5*RHO*CdA*vp*Math.abs(vp);let ds=0,de=0;if(t<settle){ds=3*(vs-vp);de=ve-vp}
+  let Fg=0;if(t>=settle){if(gr===null)gr=ys;const p=ys-gr;Fg=p>0?Math.max(0,kg*p+cg*vs):0}
+  const as=(ms*G-Fg+Fs-Fh-ds)/ms,ap=(mpf*G-Fs+Fh+Fe-Fr-drag+ds+de)/mpf,ae=(me*G-Fe+Fr-de)/me;
+  vs+=as*dt;vp+=ap*dt;ve+=ae*dt;ys+=vs*dt;yp+=vp*dt;ye+=ve*dt;t+=dt;i++;
+  if(t>=settle){if(Fe>R.F)R.F=Fe;if(s>R.s)R.s=s;if(d>R.d)R.d=d;if(i%every===0)R.fr.push([t-settle,-(ys-gr)*1000,s,d,Fe,vp])}
+ }return R}
 
-// bars
-document.getElementById('bars').innerHTML=CASES.map(([l,_,v])=>`<div class="bar"><span>${l}</span><i class="${v>30?'r':v>15?'w':''}" style="width:${Math.min(100,v/70*100)}%"></i><em>${v.toFixed(0)}°</em></div>`).join('');
-document.getElementById('parts').innerHTML=PARTS.map(p=>`<li><input type="checkbox" id="p_${p.id}" checked><span class="sw" style="background:#${p.c.toString(16).padStart(6,'0')};${p.id==='egg'?'border:1px solid #999':''}"></span><label for="p_${p.id}">${p.name}</label><span class="g">${p.g==null?'':p.g.toFixed(1)+' g'}</span></li>`).join('')+`<li class="tot"><span>Total without egg</span><span class="g" style="color:inherit">≈ 88 g</span></li>`;
+// ================= scenario state =================
+const st={Cd:1.17,r:3.5,ham:'ok'};let F=null,R=null,F2=F2for(3.5);
+const $=id=>document.getElementById(id);
 
-// ---------- three.js ----------
-const stage=document.getElementById('stage');
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));
-stage.prepend(renderer.domElement);
-const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(35,1,5,6000);
-const ctl=new THREE.OrbitControls(cam,renderer.domElement);
-ctl.enableDamping=true;ctl.target.set(0,-20,0);
-scene.add(new THREE.HemisphereLight(0xffffff,0x667080,0.85));
-const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(300,700,400);scene.add(sun);
-const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(-400,-200,-300);scene.add(fill);
+// ================= three.js scene =================
+const host=$('c');
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+host.appendChild(ren.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe6e9ee);scene.fog=new THREE.FogExp2(0xe6e9ee,0.0006);
+const cam=new THREE.PerspectiveCamera(38,1,5,8000);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.dampingFactor=0.07;ctl.minDistance=120;ctl.maxDistance=2200;
+scene.add(new THREE.HemisphereLight(0xffffff,0xcbd5e1,0.9));
+const key=new THREE.DirectionalLight(0xfffcf5,1.0);key.position.set(260,620,320);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{near:50,far:1800,left:-320,right:320,top:320,bottom:-320});key.shadow.bias=-0.0004;scene.add(key);
+const rim=new THREE.DirectionalLight(0x93c5fd,0.45);rim.position.set(-300,260,-260);scene.add(rim);
 
-const world=new THREE.Group();world.rotation.x=-Math.PI/2;scene.add(world); // model z-up
-const pay=new THREE.Group(), stool=new THREE.Group();world.add(pay,stool);
+function concrete(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#cfd4dc';x.fillRect(0,0,512,512);
+  for(let i=0;i<14000;i++){const s=175+Math.random()*55|0;x.fillStyle=`rgba(${s},${s+2},${s+5},.35)`;x.beginPath();x.arc(Math.random()*512,Math.random()*512,Math.random()*1.6,0,7);x.fill()}
+  x.strokeStyle='rgba(100,116,139,.16)';for(let g=0;g<=512;g+=64){x.beginPath();x.moveTo(g,0);x.lineTo(g,512);x.stroke();x.beginPath();x.moveTo(0,g);x.lineTo(512,g);x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);return t}
+const slab=new THREE.Mesh(new THREE.CylinderGeometry(800,800,24,72),new THREE.MeshStandardMaterial({map:concrete(),color:0x767d87,roughness:.95,metalness:.03}));
+slab.position.y=-12;slab.receiveShadow=true;scene.add(slab);
+
+// model space: z-up mm, ground at z=-176 -> world y=0
 const GROUND=-176;
-const grid=new THREE.GridHelper(600,12,0x8894a0,0xb7c0c8);grid.rotation.x=Math.PI/2;grid.position.z=GROUND;world.add(grid);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;root.position.y=-GROUND;scene.add(root);
+const fallG=new THREE.Group();root.add(fallG);
+const stool=new THREE.Group(),pay=new THREE.Group(),eggG=new THREE.Group();fallG.add(stool,pay);pay.add(eggG);
 
-function setBg(){const d=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);scene.background=new THREE.Color(d?0x1a2028:0xe9edf1);grid.material.opacity=d?0.35:0.8;grid.material.transparent=true}
-setBg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg);
-new MutationObserver(setBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const MAT={
+ tiles:new THREE.MeshPhysicalMaterial({color:0x22a06b,roughness:.35,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false,clearcoat:.3}),
+ hub:new THREE.MeshStandardMaterial({color:0x3b82f6,roughness:.4}),
+ cradle:new THREE.MeshPhysicalMaterial({color:0xff6a1a,roughness:.32,clearcoat:.25}),
+ hoop:new THREE.MeshStandardMaterial({color:0x7c4dbb,roughness:.45}),
+ legs:new THREE.MeshStandardMaterial({color:0x7c4dbb,roughness:.45}),
+ egg:new THREE.MeshPhysicalMaterial({color:0xf7e7d4,roughness:.42,clearcoat:.15}),
+ band:new THREE.MeshStandardMaterial({color:0xc8553d,roughness:.7})};
+const INFO={
+ tiles:['Canopy tile','×4 · 37.5 g','Flat 128 mm ribbed tiles taped into a 256 mm square. This drag plate slows the fall from 14 to about 5.5 m/s. Printed flat, ribs up.'],
+ hub:['Hub + mast','×1 · 7.7 g','Cross that carries the four tiles. The square mast plugs into the cradle apex. Printed cross-down.'],
+ cradle:['Cradle (payload frame)','×1 · 14.5 g','Egg basket with windows, rim hooks for the hammock, bottom lugs for the sling bands, two arms up to the mast, and the shoulders the stool hangs on.'],
+ hoop:['Stool hoop','×1 · 6.2 g','Ring with four leg sockets and two twist-lock tabs that rest on the cradle shoulders. Stage 1: it stops dead on impact while the payload keeps going.'],
+ legs:['Stool leg','×4 · 11.7 g','194 mm box tubes printed lying flat. They touch the ground first. The ridge near the top holds a sling band.'],
+ egg:['Egg (payload)','≈ 60 g','Sits blunt end down on the rubber-band hammock (stage 2), held by two retention bands. It never touches hard plastic.'],
+ band:['Rubber band','8 bands ≈ 9 g','4 sling bands (payload to legs) brake the 120 mm stroke. 2 hammock bands carry the egg. 2 retention bands keep it seated.']};
+const EX={tiles:60,hub:35,cradle:0,egg:100,hoop:-50,legs:-50};
+const meshes={},pick=[];
+function addPart(id,geo,parent){const m=new THREE.Mesh(geo,MAT[id]);m.castShadow=id!=='tiles';m.receiveShadow=true;m.userData.id=id;const h=new THREE.Group();h.add(m);parent.add(h);meshes[id]=h;pick.push(m);return h}
 
-const meshes={},pickable=[];
-fetch('models.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
-  PARTS.filter(p=>p.id!=='bands').forEach(p=>{
-    const d=data[p.id],geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(d.v,3));geo.setIndex(d.f);
-    const g2=geo.toNonIndexed();g2.computeVertexNormals();
-    const m=new THREE.Mesh(g2,new THREE.MeshStandardMaterial({color:p.c,roughness:0.55,metalness:0.05,transparent:!!p.op,opacity:p.op||1,side:p.op?THREE.DoubleSide:THREE.FrontSide,depthWrite:!p.op}));
-    m.userData.name=p.name;m.renderOrder=p.op?2:0;
-    const holder=new THREE.Group();holder.add(m);
-    (p.grp==='pay'?pay:stool).add(holder);meshes[p.id]=holder;pickable.push(m);
-  });
-  document.getElementById('load').remove();update();
-}).catch(()=>{document.getElementById('load').textContent='Could not load the model.'});
-
-// rubber bands as thin tubes between points (model coords, mm)
-const bandMat=new THREE.MeshStandardMaterial({color:0xc0392b,roughness:0.7});
-const bandGrp=new THREE.Group();world.add(bandGrp);meshes.bands=bandGrp;
-function tube(){const m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,1,8),bandMat);m.userData.name='Rubber band';bandGrp.add(m);pickable.push(m);return m}
-const up=new THREE.Vector3(0,1,0);
-function place(m,a,b){const d=new THREE.Vector3().subVectors(b,a);const L=d.length();m.position.copy(a).addScaledVector(d,0.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(up,d.normalize())}
-const D45=[45,135,225,315].map(a=>a*Math.PI/180);
-const sling=D45.map(()=>tube());
-const ham=[0,1].map(()=>[tube(),tube(),tube()]);   // over rim, across, over rim
-const ret=[0,1].map(()=>Array.from({length:8},tube)); // retention arc over the egg
+const bandG=new THREE.Group();root.add(bandG);const cyl=new THREE.CylinderGeometry(1.15,1.15,1,8);const UP=new THREE.Vector3(0,1,0);
+const tube=()=>{const m=new THREE.Mesh(cyl,MAT.band);m.castShadow=true;m.userData.id='band';bandG.add(m);pick.push(m);return m};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function place(m,a,b){const d=b.clone().sub(a),L=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,Math.max(L,.01),1);m.quaternion.setFromUnitVectors(UP,d.normalize())}
+const A45=[45,135,225,315].map(a=>a*Math.PI/180);
+const sling=A45.map(tube),ham=[0,1].map(()=>[tube(),tube(),tube(),tube()]),ret=[0,1].map(()=>Array.from({length:8},tube));
 
-let E=0,S=0;
-function update(){
-  for(const p of PARTS){const h=meshes[p.id];if(!h||p.id==='bands')continue;h.position.set(p.ex[0]*E,p.ex[1]*E,p.ex[2]*E)}
-  pay.position.z=-S;
-  const pz=-S; const ez=meshes.egg?meshes.egg.position.z:0;
-  const stz=-50*E;
-  D45.forEach((a,i)=>{const c=Math.cos(a),s=Math.sin(a);
-    place(sling[i],V(31.7*c,31.7*s,-54+pz),V(62*c,62*s,7+stz))});
-  [D45[0],D45[1]].forEach((a,i)=>{const c=Math.cos(a),s=Math.sin(a),r=29.7,h=-27+pz,o=1.5*i;
-    place(ham[i][0],V(-r*c,-r*s,h-6),V(-r*c,-r*s,h+o));place(ham[i][1],V(-r*c,-r*s,h+o),V(r*c,r*s,h+o));place(ham[i][2],V(r*c,r*s,h+o),V(r*c,r*s,h-6))});
-  [D45[2],D45[3]].forEach((a,i)=>{const c=Math.cos(a),s=Math.sin(a);const pts=[];
-    const base=-26+pz, top=29.9+3+ez+pz+i*1.5;
-    for(let k=0;k<=8;k++){const t=Math.PI*k/8;const x=-30*Math.cos(t),z=base+Math.sin(t)*(top-base);pts.push(V(x*c,x*s,z))}
-    ret[i].forEach((m,k)=>place(m,pts[k],pts[k+1]))});
-  document.getElementById('ev').textContent=Math.round(E*100)+' %';
-  document.getElementById('sv').textContent=Math.round(S)+' mm';
+// dimensions
+const dimG=new THREE.Group();root.add(dimG);let dimsOn=true,run=false;
+function sprite(txt){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(15,23,42,.88)';x.beginPath();x.roundRect?x.roundRect(14,10,228,44,12):x.rect(14,10,228,44);x.fill();x.strokeStyle='rgba(249,115,22,.75)';x.lineWidth=2;x.stroke();
+ x.fillStyle='#fff';x.font='bold 24px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,33);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(72,18,1);s.renderOrder=9;return s}
+function dim(a,b,t,off){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0xf97316,depthTest:false}));l.renderOrder=8;dimG.add(l);
+ for(const p of [a,b]){const k=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,8),new THREE.MeshBasicMaterial({color:0xf97316,depthTest:false}));k.position.copy(p);k.renderOrder=8;dimG.add(k)}
+ const s=sprite(t);s.position.copy(a).add(b).multiplyScalar(.5).add(off);dimG.add(s)}
+dim(V(-128,-150,145),V(128,-150,145),'256 mm',V(0,0,22));
+dim(V(150,-150,-176),V(150,-150,145.2),'321 mm',V(40,0,0));
+dim(V(-95,-95,19.5),V(-95,-95,139.5),'120 stroke',V(-44,0,0));
+dim(V(-43.8,-43.8,-176),V(43.8,43.8,-176),'Ø124 legs',V(0,0,-16));
+
+// pose: fz = device height above ground (mm), s = payload stroke (mm), egg = egg sag beyond rest (mm), E = explode 0..1
+const pose={fz:0,s:0,egg:0,E:0};
+function applyPose(){
+ const {fz,s,egg,E}=pose;fallG.position.z=fz;pay.position.z=-s;
+ for(const id in EX){const h=meshes[id];if(h)h.position.z=EX[id]*E}
+ eggG.position.z=-egg;
+ const pz=fz-s,stz=fz+EX.hoop*E,ez=pz+EX.egg*E-egg;
+ A45.forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a);place(sling[i],V(31.7*c,31.7*n,-54+pz),V(62*c,62*n,7+stz))});
+ const bottom=ez-27.9;
+ [A45[0],A45[1]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),r=29.7,h=-27+pz,o=i*1.4,cz=Math.min(h+o,bottom-1+o);
+  place(ham[i][0],V(-r*c,-r*n,h-6),V(-r*c,-r*n,h+o));place(ham[i][1],V(-r*c,-r*n,h+o),V(0,0,cz));place(ham[i][2],V(0,0,cz),V(r*c,r*n,h+o));place(ham[i][3],V(r*c,r*n,h+o),V(r*c,r*n,h-6))});
+ [A45[2],A45[3]].forEach((a,i)=>{const c=Math.cos(a),n=Math.sin(a),base=-26+pz,top=29.9+2.5+ez+i*1.4,pts=[];
+  for(let k=0;k<=8;k++){const t=Math.PI*k/8,x=-30*Math.cos(t);pts.push(V(x*c,x*n,base+Math.sin(t)*(top-base)))}ret[i].forEach((m,k)=>place(m,pts[k],pts[k+1]))});
+ dimG.visible=dimsOn&&E===0&&fz<1&&s===0&&!run;
 }
 
-// views (three coords: y up; model x -> x, model y -> -z)
-const VIEWS={iso:[520,300,620],front:[0,0,900],side:[900,0,0],top:[0,900,1],bottom:[0,-900,1],egg:[150,60,170]};
-function go(v){const p=VIEWS[v];const t=v==='egg'?new THREE.Vector3(0,-S-5,0):new THREE.Vector3(0,-20,0);
-  const from=cam.position.clone(),f0=ctl.target.clone();const t0=performance.now();
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const dur=reduce?1:600;
-  (function step(){const k=Math.min(1,(performance.now()-t0)/dur);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
-    cam.position.lerpVectors(from,new THREE.Vector3(...p).add(v==='egg'?t:new THREE.Vector3()),e);ctl.target.lerpVectors(f0,t,e);if(k<1)requestAnimationFrame(step)})();
-  document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
-cam.position.set(...VIEWS.iso);
-document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+// ================= camera =================
+const VIEWS={iso:[[560,400,620],[0,165,0]],front:[[0,170,900],[0,170,0]],side:[[900,170,0],[0,170,0]],top:[[0,820,1],[0,150,0]],bottom:[[0,-260,300],[0,140,0]],egg:[[170,220,190],[0,150,0]]};
+cam.position.set(...VIEWS.iso[0]);ctl.target.set(...VIEWS.iso[1]);let camT=null;
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));const v=VIEWS[b.dataset.v];camT=[V(...v[0]),V(...v[1])]});
+$('spin').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=1.6;$('spin').textContent='Auto-spin: '+(ctl.autoRotate?'on':'off');$('spin').classList.toggle('on',ctl.autoRotate)};
 
-const ex=document.getElementById('explode'),st=document.getElementById('stroke');
-ex.addEventListener('input',()=>{E=ex.value/100;update()});
-st.addEventListener('input',()=>{S=+st.value;update()});
-PARTS.forEach(p=>document.getElementById('p_'+p.id).addEventListener('change',e=>{if(meshes[p.id])meshes[p.id].visible=e.target.checked}));
+// ================= telemetry & chart =================
+function status(Fv){return Fv>=30?['Crack risk','var(--bad)']:Fv>=25?['Marginal','var(--warn)']:['Intact','var(--ok)']}
+function setTele(v,s,Fv,Fpk){$('mv').textContent=v.toFixed(1);$('ms').textContent=Math.max(0,s).toFixed(0);$('mf').textContent=Fv.toFixed(1);$('mfg').textContent=`N · ${(Fv/(MS.me*G)).toFixed(0)} g`;
+ const [t,c]=status(Fpk);$('mst').textContent=t;$('mst').style.color=c}
+function badge(t,c){const b=$('badge');b.textContent=t;b.className='badge '+c}
+function verdict(){if(R.s>118)return['Payload bottoms out','b-bad'];if(R.d>HAMS[st.ham].dmax)return[`Hammock bottoms out · ${R.F.toFixed(0)} N`,'b-bad'];
+ const [t]=status(R.F);return t==='Intact'?[`Egg survives · peak ${R.F.toFixed(0)} N`,'b-ok']:[`${t} · peak ${R.F.toFixed(0)} N`,'b-bad']}
+function idleTele(){setTele(0,0,0,0);$('mst').textContent='—';$('mst').style.color='var(--mute)';const [t,c]=verdict();badge('Predicted: '+t,c)}
+const cv=$('chart'),cx=cv.getContext('2d');
+function drawChart(tNow){if(!R)return;const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio);cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+ const Tm=0.25,Fm=Math.min(160,Math.max(40,Math.ceil(R.F/10)*10+5)),X=t=>30+(w-38)*t/Tm,Y=f=>h-12-(h-26)*Math.min(f,Fm)/Fm;
+ cx.fillStyle='rgba(220,38,38,.08)';cx.fillRect(30,Y(50),w-38,Y(30)-Y(50));cx.strokeStyle='rgba(220,38,38,.6)';cx.setLineDash([4,3]);cx.beginPath();cx.moveTo(30,Y(30));cx.lineTo(w-8,Y(30));cx.stroke();cx.setLineDash([]);
+ cx.fillStyle='#64748b';cx.font='10px Inter,sans-serif';cx.fillText('30 N',2,Y(30)+3);cx.fillText('0',18,Y(0)+3);cx.fillText('Egg force, first 0.25 s after touchdown',34,11);
+ cx.strokeStyle='#cbd5e1';cx.beginPath();cx.moveTo(30,Y(0));cx.lineTo(w-8,Y(0));cx.stroke();
+ const lim=tNow<0?Tm:Math.min(tNow,Tm);cx.strokeStyle='#ea580c';cx.lineWidth=2;cx.beginPath();let first=true;
+ for(const f of R.fr){if(f[0]>lim)break;const x=X(f[0]),y=Y(f[4]);first?cx.moveTo(x,y):cx.lineTo(x,y);first=false}cx.stroke();cx.lineWidth=1;
+ if(tNow>=0&&tNow<=Tm){cx.strokeStyle='rgba(15,23,42,.35)';cx.beginPath();cx.moveTo(X(tNow),14);cx.lineTo(X(tNow),Y(0));cx.stroke()}}
 
-// landing animation: payload dives ~80 mm against the bands, rebounds, settles
-document.getElementById('play').addEventListener('click',()=>{
-  E=0;ex.value=0;const t0=performance.now();
-  (function step(){const t=(performance.now()-t0)/1000;
-    S=t<0.35?80*Math.sin(Math.PI/2*t/0.35):Math.max(0,80*Math.exp(-(t-0.35)*3.2)*Math.cos((t-0.35)*7));
-    st.value=S;update();if(t<1.6)requestAnimationFrame(step);else{S=0;st.value=0;update()}})();
-});
+function recompute(){F=fall(st.Cd);F2=F2for(st.r);R=sim(F.v,F2,HAMS[st.ham]);
+  $('chipv').textContent=`10 m drop · ${F.v.toFixed(1)} m/s landing`;idleTele();drawChart(-1);updatePull()}
 
-// hover / tap names
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=document.getElementById('tip');
-function pick(ev){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
-  ray.setFromCamera(ptr,cam);const hit=ray.intersectObjects(pickable.filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true}),false)[0];
-  if(hit){tip.textContent=hit.object.userData.name;tip.style.display='block';tip.style.left=Math.min(r.width-160,ev.clientX-r.left+12)+'px';tip.style.top=(ev.clientY-r.top+12)+'px'}else tip.style.display='none'}
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)pick(e)});
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pick(e)});
-renderer.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+// ================= controls =================
+$('ex').oninput=e=>{stop();pose.E=e.target.value/100;pose.s=0;$('pull').value=0;$('exv').textContent=e.target.value+' %';applyPose();updatePull()};
+$('wire').onclick=()=>{const on=!$('wire').classList.contains('on');$('wire').classList.toggle('on',on);for(const k in MAT)MAT[k].wireframe=on};
+$('dims').onclick=()=>{dimsOn=!dimsOn;$('dims').classList.toggle('on',dimsOn);applyPose()};
+$('hud').onclick=()=>$('panel').classList.toggle('hide');
+if(matchMedia('(max-width:760px)').matches)$('panel').classList.add('hide');
+function reset(){stop();pose.fz=0;pose.s=0;pose.egg=0;$('pull').value=0;applyPose()}
+let rt=0;const later=()=>{reset();clearTimeout(rt);rt=setTimeout(recompute,120)};
+$('cd').oninput=e=>{st.Cd=+e.target.value;$('cdv').textContent=st.Cd.toFixed(2);stop();later()};
+$('bs').oninput=e=>{st.r=+e.target.value;$('bsv').textContent=st.r.toFixed(1)+' kg';stop();later()};
+$('ham').onchange=e=>{st.ham=e.target.value;reset();recompute()};
+$('pull').oninput=e=>{stop();pose.s=+e.target.value;pose.E=0;$('ex').value=0;$('exv').textContent='0 %';pose.egg=0;applyPose();updatePull()};
+function updatePull(){const s=pose.s,kg=s<=0?0:Math.max(0,reading(s,F2)),gap=120-s;$('pullv').textContent=s+' mm';$('kg').textContent=kg.toFixed(2)+' kg';
+ const ok=st.r>=3.2&&st.r<=3.9;$('pullnote').textContent=`Gap hub-to-hoop: ${gap} mm. `+(Math.abs(gap-40)<=2?(ok?'At the 40 mm gap: inside the 3.2–3.9 kg window. PASS.':'At the 40 mm gap: outside the 3.2–3.9 kg window. Change bands.'):'Push down to a 40 mm gap to compare with the 3.2–3.9 kg window.');
+ if(!run)$('ms').textContent=Math.round(Math.max(0,s))}
+$('bom').innerHTML=[['4× Canopy tiles (128 mm)','37.5 g'],['1× Cradle + egg basket','14.5 g'],['4× Stool legs (194 mm)','11.7 g'],['1× Hub + mast','7.7 g'],['1× Stool hoop','6.2 g']].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')+`<li class="m"><span>8× rubber bands + tape</span><span>≈ 10 g</span></li>`;
 
-const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(stage);
-(function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+// ================= drop playback =================
+let phase=0,clk=0,simT=0;const VIEW_H=650;
+function stop(){if(!run)return;run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;applyPose();idleTele();drawChart(-1)}
+$('drop').onclick=()=>{if(!R)return;pose.E=0;pose.s=0;pose.egg=0;$('ex').value=0;$('exv').textContent='0 %';$('pull').value=0;updatePull();run=true;phase=0;clk=0;simT=0;camT=[V(0,300,950),V(0,280,0)]};
+function frameAt(t){const fr=R.fr;let lo=0,hi=fr.length-1;if(t<=fr[0][0])return fr[0];while(hi-lo>1){const m=(lo+hi)>>1;fr[m][0]<t?lo=m:hi=m}return fr[lo]}
+let pk=0;
+function stepDrop(dt){
+ const sp=+$('speed').value;clk+=dt;
+ if(phase===0){
+  let lo=0;while(lo<F.tr.length-1&&F.tr[lo][1]<10-VIEW_H/1000)lo++;const tv=F.tr[lo][0],fast=1.4;
+  const tr=clk<fast?tv*clk/fast:tv+(clk-fast)*sp;const i=Math.min(F.tr.length-1,Math.round(tr/1e-3));const [t,x,v]=F.tr[i];
+  pose.fz=Math.max(0,(10-x)*1000);pose.s=0;pose.egg=0;setTele(v,0,0,0);$('mst').textContent='—';$('mst').style.color='var(--mute)';
+  badge(`Falling · ${t.toFixed(2)} s · ${Math.max(0,10-x).toFixed(1)} m to go`,'b-run');
+  $('slow').style.display=clk>=fast&&sp<1?'block':'none';$('slow').textContent=`Slow motion 1/${Math.round(1/sp)}×`;drawChart(0);
+  if(i>=F.tr.length-1){phase=1;clk=0;pk=0}
+ }else{
+  simT=clk*sp;const end=R.fr[R.fr.length-1][0];
+  if(simT>=end){run=false;$('slow').style.display='none';pose.fz=0;pose.s=0;pose.egg=0;applyPose();
+   setTele(0,0,0,R.F);const [t,c]=verdict();badge(t,c);drawChart(-1);camT=[V(0,240,1000),V(0,170,0)];return}
+  const f=frameAt(simT);pk=Math.max(pk,f[4]);pose.fz=Math.max(0,f[1]);pose.s=f[2];pose.egg=Math.max(-3,f[3]-R.deq);
+  setTele(Math.abs(f[5]),f[2],f[4],pk);
+  badge(simT<0.1?'Bands braking the payload':pose.fz>3?`Bounce · ${(pose.fz/10).toFixed(0)} cm up`:simT<0.3?'Rebound':'Second landing','b-run');drawChart(simT);
+ }
+ applyPose();
+}
+
+// ================= hover tooltip =================
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('tip');
+ren.domElement.addEventListener('pointermove',e=>{if(e.buttons){tip.style.display='none';return}
+ const r=ren.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+ const h=ray.intersectObjects(pick,false)[0];
+ if(h){const [n,q,d]=INFO[h.object.userData.id];tip.textContent='';const b=document.createElement('b');b.textContent=n;const s=document.createElement('span');s.className='q';s.textContent=q;const p=document.createElement('p');p.textContent=d;tip.append(s,b,p);
+  tip.style.display='block';tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-120,e.clientY+14)+'px';ren.domElement.style.cursor='pointer'}
+ else{tip.style.display='none';ren.domElement.style.cursor='grab'}});
+ren.domElement.addEventListener('pointerleave',()=>tip.style.display='none');
+
+// ================= load & loop =================
+fetch('models.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
+ for(const id of ['tiles','hub','cradle','egg','hoop','legs']){const d=D[id],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.v,3));g.setIndex(d.f);
+  const g2=g.toNonIndexed();g2.computeVertexNormals();addPart(id,g2,id==='egg'?eggG:(id==='hoop'||id==='legs')?stool:pay)}
+ $('load').remove();recompute();applyPose();
+}).catch(()=>{$('load').textContent='Could not load the model.'});
+new ResizeObserver(()=>drawChart(run&&phase===1?simT:-1)).observe(cv);
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(camT){cam.position.lerp(camT[0],.1);ctl.target.lerp(camT[1],.1);if(cam.position.distanceTo(camT[0])<1)camT=null}
+ if(run&&R)stepDrop(dt);ctl.update();ren.render(scene,cam)})(last);
 }
 </script>
 </body>
