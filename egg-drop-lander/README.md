@@ -37,6 +37,35 @@ to check that with a kitchen scale, so don't skip it.
 
 ---
 
+### Why it falls canopy-up (and why the release matters)
+
+Nearly all of the drag is on the canopy, **105 mm above the centre of mass** (egg in). Like a
+shuttlecock, any tilt makes a turning moment that swings it back to canopy-up, so upright is the
+only stable position. A planar rigid-body simulation with flat-plate aerodynamics
+(`analysis/attitude_stability.py`, real part masses and shapes) adds the catch:
+
+* One swing takes about **1.1 s**, so the 2.2 s fall has time for only ~2 swings, and a flat
+  plate damps them very little. **The tilt you release it with is roughly the tilt it lands with.**
+* Max tilt in the last 3 m:
+
+  | Release | Tilt |
+  |---|---|
+  | 5° | 5° |
+  | 10° | 9° |
+  | 20° | 18° |
+  | 30° | 27° |
+  | 45° | 38° |
+  | Level with a 0.5 rad/s flick | 12° |
+  | Level with a 1 rad/s flick | 24° |
+  | Sideways (90°) | flips over once, then 50–70° |
+* The legs touch before the canopy up to ~70° of tilt, but I only treat **≤ 15° at touchdown** as
+  safe for the egg. Hence the level, two-hand, no-flick release in section 8, and a calm day.
+
+![Fall attitude](images/plot_attitude.png)
+
+An interactive 3D model (rotate, explode, play the landing stroke) is in `viewer/index.html`.
+Open it through a local web server, e.g. `python3 -m http.server` in `viewer/`.
+
 ## 2. What to print
 
 PLA, 0.4 mm nozzle, **0.2 mm layers**, **2 walls**, 15 % infill (almost everything is thin walls,

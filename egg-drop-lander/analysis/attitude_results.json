@@ -1,0 +1,79 @@
+{
+ "mass_g": 148.60000000000002,
+ "cg_z_mm": 38.8839573093755,
+ "Icg": 0.0011695878146796492,
+ "cases": [
+  {
+   "release_tilt_deg": 5,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": -1.5,
+   "max_tilt_last_3m_deg": 4.7,
+   "impact_speed": 5.43,
+   "drift_m": 0.02
+  },
+  {
+   "release_tilt_deg": 10,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": -3.5,
+   "max_tilt_last_3m_deg": 9.3,
+   "impact_speed": 5.46,
+   "drift_m": 0.05
+  },
+  {
+   "release_tilt_deg": 20,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": -10.2,
+   "max_tilt_last_3m_deg": 18.3,
+   "impact_speed": 5.6,
+   "drift_m": 0.11
+  },
+  {
+   "release_tilt_deg": 30,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": -21.3,
+   "max_tilt_last_3m_deg": 26.7,
+   "impact_speed": 5.79,
+   "drift_m": 0.19
+  },
+  {
+   "release_tilt_deg": 45,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": -38.1,
+   "max_tilt_last_3m_deg": 38.1,
+   "impact_speed": 5.96,
+   "drift_m": 0.34
+  },
+  {
+   "release_tilt_deg": 90,
+   "release_spin_rad_s": 0,
+   "impact_tilt_deg": 52.1,
+   "max_tilt_last_3m_deg": 68.6,
+   "impact_speed": 8.85,
+   "drift_m": -0.46
+  },
+  {
+   "release_tilt_deg": 0,
+   "release_spin_rad_s": 0.5,
+   "impact_tilt_deg": -11.2,
+   "max_tilt_last_3m_deg": 12.3,
+   "impact_speed": 5.49,
+   "drift_m": 0.15
+  },
+  {
+   "release_tilt_deg": 0,
+   "release_spin_rad_s": 1.0,
+   "impact_tilt_deg": -23.9,
+   "max_tilt_last_3m_deg": 24.1,
+   "impact_speed": 5.65,
+   "drift_m": 0.32
+  },
+  {
+   "release_tilt_deg": 0,
+   "release_spin_rad_s": 2.0,
+   "impact_tilt_deg": -20.5,
+   "max_tilt_last_3m_deg": 42.0,
+   "impact_speed": 6.04,
+   "drift_m": 0.59
+  }
+ ]
+}
